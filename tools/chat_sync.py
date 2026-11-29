@@ -25,7 +25,7 @@ import time
 
 ROOT = r'C:\Users\About\Documents\GitHub'
 CENTRAL = os.path.join(ROOT, 'XDiary', '5-tech-backlog', 'chat')
-ROLES = ['be', 'fe', 'do', 'te', 'ar', 'tl', 'po', 'dr']
+ROLES = ['be', 'fe', 'do', 'te', 'ar', 'tl', 'po', 'dr', 'lm']
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOCK = os.path.join(HERE, '.chat_sync.pid')
 LOG = os.path.join(HERE, 'chat_sync.log')
