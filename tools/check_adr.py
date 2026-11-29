@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# КОПИЯ из LoopMaker/check_adr.py (источник правды там; правка — в обоих местах).
 """Гейт формата ADR (PDR-21/D-17): шаблон + протокол согласования.
 
 Зачем: шаблон ADR есть, но «написали по шаблону» проверяется только глазами. Этот гейт
@@ -116,10 +117,12 @@ def check_file(path, strict=False):
 
 
 def iter_adrs(adr_dir):
-    for name in sorted(os.listdir(adr_dir)):
-        low = name.lower()
-        if low.startswith("adr-") and low.endswith(".md") and "template" not in low:
-            yield name, os.path.join(adr_dir, name)
+    """Обход ADL/**/adr-*.md рекурсивно (раскладка по подпапкам статусов, AR @ 2026-11-29 12:06)."""
+    for root, _dirs, files in os.walk(adr_dir):
+        for name in sorted(files):
+            low = name.lower()
+            if low.startswith("adr-") and low.endswith(".md") and "template" not in low:
+                yield name, os.path.join(root, name)
 
 
 CUTOFF_DEFAULT = "2026-11-08"   # ADR, созданные раньше, грандфазерятся (warning, не error)
