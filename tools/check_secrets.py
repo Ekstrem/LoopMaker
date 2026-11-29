@@ -97,6 +97,12 @@ ASSIGN = re.compile(
     r"(?i)\b(" + KEY_NAME + r")\b\s*(?:[:=]|:=|\bis\b)\s*[\"']?"
     r"([^\s\"',;]{1,200})"
 )
+# Инцидент 2026-11-29 (be.md:188, чат-PR стояли ~7 ч): «Домен под один apiKey:
+# ICredentials.OauthToken теперь string?» — значение assign-правила оказалось
+# ссылкой вида Тип.Член, а не секретом. Узкое исключение: ровно одна точка,
+# обе части PascalCase, без разделителей/кавычек. Реальные ключи такого вида
+# не встречаются; shape-правила (base64/hex) продолжают ловить свои классы.
+TYPE_MEMBER_RE = re.compile(r"^[A-Z][A-Za-z0-9]{1,}\.[A-Z][A-Za-z0-9]{1,}$")
 SHAPES = [
     ("base64-long", re.compile(r"[A-Za-z0-9+/]{32,}={1,2}")),
     ("hex-long", re.compile(r"\b[0-9a-fA-F]{32,}\b")),
@@ -297,6 +303,8 @@ def scan_text(text, allow_shapes=True):
             key = m.group(1).lower().replace(" ", "")
             if key.endswith(SKIP_KEY_SUFFIXES):
                 continue
+            if TYPE_MEMBER_RE.match(m.group(2)):
+                continue          # «apiKey: ICredentials.OauthToken» — ссылка Тип.Член, не секрет (2026-11-29)
             if looks_like_secret(m.group(2)) and not mask_hint:
                 findings.append(("assign:" + key, i, len(m.group(2))))
         if allow_shapes:
@@ -356,6 +364,18 @@ def selftest():
     f = scan_text("sha256 " + sha256)
     print("  [%s] sha256-дайджест (64-hex) -> находок %d (ожидали 0)" % ("OK " if not f else "FAIL", len(f)))
     bad += 0 if not f else 1
+
+    # Инцидент 2026-11-29: «Домен под один apiKey: ICredentials.OauthToken …»
+    # обе стороны: ссылка Тип.Член не флагается, настоящий ключ рядом — флагается.
+    type_member = "Домен под один apiKey: ICredentials.OauthToken теперь string? (серверный маркер)"
+    f = scan_text(type_member)
+    print("  [%s] assign: Тип.Член -> находок %d (ожидали 0)" % ("OK " if not f else "FAIL", len(f)))
+    bad += 0 if not f else 1
+
+    real_key = "apiKey: Qw7Zx9Kf3Vm1Np5Rt8Yb4"
+    f = scan_text(real_key)
+    print("  [%s] assign: настоящий ключ -> находок %d (ожидали >=1)" % ("OK " if f else "FAIL", len(f)))
+    bad += 0 if f else 1
 
     print("check_secrets: самопроверка %s" % ("пройдена" if bad == 0 else "ПРОВАЛЕНА"))
     return 0 if bad == 0 else 1
