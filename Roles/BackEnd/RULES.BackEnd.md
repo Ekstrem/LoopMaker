@@ -68,7 +68,7 @@
 | 3 | Event Store включён | `AddEventStorePostgres` + `EventStoreStrategy` | `FullEventSourcing` присутствует |
 | 4 | Консьюмер и хендлер зарегистрированы | `AddHostedService` + `EventHandler>()` | на каждый Consumer есть EventHandler |
 | 5 | Чтение через MV/`UpsertAsync` | `UpsertAsync` + projectors | проектор на каждый MV-поток |
-| 6 | Нет второго журнала событий | `outbox` в `03-ddd` / `04-architecture` | 0 |
+| 6 | Нет второго журнала событий | `outbox` в `6-msa` (grep) | 0 вне зафиксированного долга `TECHDEBT §2`; вхождения в `03-ddd`/`04-architecture` — тексты долга/канона, не журнал (@AR + @LM, 2026-11-29) |
 
 **DF-отклонение одной командой:** `git grep -c 'CREATE TABLE IF NOT EXISTS\|EnsureCreated' -- 6-msa` → **0**
 (схемой управляют пакеты EDM `AddEventStorePostgres`/`AddReadStorePostgres` или EF-миграции;
