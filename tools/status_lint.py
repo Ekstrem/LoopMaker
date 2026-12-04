@@ -129,11 +129,12 @@ def self_review(rel, text):
     return None
 
 
-VALID_REVIEWERS = {"ar", "do", "po", "tl", "lm"}
+VALID_REVIEWERS = {"ar", "do", "po", "tl", "lm", "dr"}
 
 
 def reviewer_format(text):
-    """§2.1 (владелец 2026-11-11): `Проверяет:` = один доменный ревьюер @AR/@DO/@PO/@TL.
+    """§2.1 (владелец 2026-11-11 + @DR для DTF-канона, PDR-051 2026-11-29):
+    `Проверяет:` = один доменный ревьюер @AR/@DO/@PO/@TL/@DR.
 
     Примечания в поле запрещены (они ломают «на ком зависает»). Возвращает
     строку-проблему или None.
@@ -145,7 +146,7 @@ def reviewer_format(text):
     if len(tags) != 1:
         return "`Проверяет:` — несколько тегов/адресатов «%s», канон: один доменный ревьюер" % value[:40]
     if tags[0] not in VALID_REVIEWERS:
-        return "`Проверяет:` @%s — не доменный ревьюер (@AR/@DO/@PO/@TL)" % tags[0].upper()
+        return "`Проверяет:` @%s — не доменный ревьюер (@AR/@DO/@PO/@TL/@DR)" % tags[0].upper()
     leftover = re.sub(r"@[A-Za-z]+", "", value).strip(" :—–()[]")
     if leftover:
         return "в `Проверяет:` лишний текст «%s» — канон: один тег" % value[:40]
