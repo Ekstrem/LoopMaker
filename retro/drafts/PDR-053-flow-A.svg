@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="160" viewBox="0 0 1660 160">
+<rect width="1660" height="160" fill="#fafbfc"/>
+<rect x="16" y="24" width="260" height="44" rx="6" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="2"/>
+<text x="146" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">Идея</text>
+<line x1="280" y1="46" x2="296" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="296,46 290,41 290,51" fill="#3a6a9e"/>
+<rect x="304" y="24" width="260" height="44" rx="6" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="2"/>
+<text x="434" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">На проработке</text>
+<line x1="568" y1="46" x2="584" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="584,46 578,41 578,51" fill="#3a6a9e"/>
+<rect x="592" y="24" width="260" height="44" rx="6" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="2"/>
+<text x="722" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">ToDo</text>
+<line x1="856" y1="46" x2="872" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="872,46 866,41 866,51" fill="#3a6a9e"/>
+<rect x="880" y="24" width="260" height="44" rx="6" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="2"/>
+<text x="1010" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">В работе</text>
+<line x1="1144" y1="46" x2="1160" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="1160,46 1154,41 1154,51" fill="#3a6a9e"/>
+<rect x="1168" y="24" width="260" height="44" rx="6" fill="#fdf0d5" stroke="#1a4e8a" stroke-width="2"/>
+<text x="1298" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">На проверке</text>
+<line x1="1432" y1="46" x2="1448" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="1448,46 1442,41 1442,51" fill="#3a6a9e"/>
+<rect x="1456" y="24" width="260" height="44" rx="6" fill="#d5f0d5" stroke="#1a4e8a" stroke-width="2"/>
+<text x="1586" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">Закрыта</text>
+<text x="20" y="108" fill="#555" font-family="Arial" font-size="13">Кто ставит:</text>
+<text x="20" y="130" fill="#777" font-family="Arial" font-size="12">• На проработке и ToDo — координатор (TL)</text>
+<text x="20" y="150" fill="#777" font-family="Arial" font-size="12">• Ревьюер (жёлтый) появляется на На проверке — видит готовый артефакт впервые</text>
+</svg>
