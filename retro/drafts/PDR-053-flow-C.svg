@@ -1,34 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="230" viewBox="0 0 1500 230">
-<rect x="8" y="20" width="192" height="36" rx="5" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="1.5"/>
-<text x="104" y="42" text-anchor="middle" fill="#10263f" font-family="Arial" font-size="12">Ideja</text>
-<line x1="204" y1="38" x2="218" y2="38" stroke="#555" stroke-width="1.5"/>
-<polygon points="218,38 214,34 214,42" fill="#555"/>
-<rect x="222" y="20" width="192" height="36" rx="5" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="1.5"/>
-<text x="318" y="42" text-anchor="middle" fill="#10263f" font-family="Arial" font-size="12">Planirovanie</text>
-<line x1="418" y1="38" x2="432" y2="38" stroke="#555" stroke-width="1.5"/>
-<polygon points="432,38 428,34 428,42" fill="#555"/>
-<rect x="436" y="20" width="192" height="36" rx="5" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="1.5"/>
-<text x="532" y="42" text-anchor="middle" fill="#10263f" font-family="Arial" font-size="12">Review plana</text>
-<line x1="632" y1="38" x2="646" y2="38" stroke="#555" stroke-width="1.5"/>
-<polygon points="646,38 642,34 642,42" fill="#555"/>
-<rect x="650" y="20" width="192" height="36" rx="5" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="1.5"/>
-<text x="746" y="42" text-anchor="middle" fill="#10263f" font-family="Arial" font-size="12">ToDo</text>
-<line x1="846" y1="38" x2="860" y2="38" stroke="#555" stroke-width="1.5"/>
-<polygon points="860,38 856,34 856,42" fill="#555"/>
-<rect x="864" y="20" width="192" height="36" rx="5" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="1.5"/>
-<text x="960" y="42" text-anchor="middle" fill="#10263f" font-family="Arial" font-size="12">V rabote</text>
-<line x1="1060" y1="38" x2="1074" y2="38" stroke="#555" stroke-width="1.5"/>
-<polygon points="1074,38 1070,34 1070,42" fill="#555"/>
-<rect x="1078" y="20" width="192" height="36" rx="5" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="1.5"/>
-<text x="1174" y="42" text-anchor="middle" fill="#10263f" font-family="Arial" font-size="12">Podtverzhd.</text>
-<line x1="1274" y1="38" x2="1288" y2="38" stroke="#555" stroke-width="1.5"/>
-<polygon points="1288,38 1284,34 1284,42" fill="#555"/>
-<rect x="1292" y="20" width="192" height="36" rx="5" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="1.5"/>
-<text x="1388" y="42" text-anchor="middle" fill="#10263f" font-family="Arial" font-size="12">Zakryta</text>
-<text x="12" y="88" fill="#555" font-family="Arial" font-size="11">* Podtverzhdenie — explicit artifact verification gate (reviewer + CI gate)</text>
-<text x="12" y="115" fill="#2e8a1b" font-family="Arial" font-size="11">+ Max protection: plan + artifact review fully separated</text>
-<text x="12" y="132" fill="#2e8a1b" font-family="Arial" font-size="11">+ Gate can require domain-specific artifact type</text>
-<text x="12" y="159" fill="#b30000" font-family="Arial" font-size="11">- 3 new statuses; longest chain (8 transitions to close)</text>
-<text x="12" y="176" fill="#b30000" font-family="Arial" font-size="11">- Double review extends cycle — risk of stalling on each gate</text>
-<text x="12" y="193" fill="#b30000" font-family="Arial" font-size="11">- Largest card migration (~35 cards)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="300" viewBox="0 0 1680 300">
+<rect width="1680" height="300" fill="#fafbfc"/>
+<rect x="12" y="24" width="210" height="44" rx="6" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="2"/>
+<text x="117" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">Идея</text>
+<line x1="226" y1="46" x2="242" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="242,46 236,41 236,51" fill="#3a6a9e"/>
+<rect x="250" y="24" width="210" height="44" rx="6" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="2"/>
+<text x="355" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">Планирование</text>
+<line x1="464" y1="46" x2="480" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="480,46 474,41 474,51" fill="#3a6a9e"/>
+<rect x="488" y="24" width="210" height="44" rx="6" fill="#fdf0d5" stroke="#1a4e8a" stroke-width="2"/>
+<text x="593" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">Ревью плана</text>
+<line x1="702" y1="46" x2="718" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="718,46 712,41 712,51" fill="#3a6a9e"/>
+<rect x="726" y="24" width="210" height="44" rx="6" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="2"/>
+<text x="831" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">ToDo</text>
+<line x1="940" y1="46" x2="956" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="956,46 950,41 950,51" fill="#3a6a9e"/>
+<rect x="964" y="24" width="210" height="44" rx="6" fill="#d6e4f7" stroke="#1a4e8a" stroke-width="2"/>
+<text x="1069" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">В работе</text>
+<line x1="1178" y1="46" x2="1194" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="1194,46 1188,41 1188,51" fill="#3a6a9e"/>
+<rect x="1202" y="24" width="210" height="44" rx="6" fill="#fdf0d5" stroke="#1a4e8a" stroke-width="2"/>
+<text x="1307" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">Подтверждение</text>
+<line x1="1416" y1="46" x2="1432" y2="46" stroke="#3a6a9e" stroke-width="2.5"/>
+<polygon points="1432,46 1426,41 1426,51" fill="#3a6a9e"/>
+<rect x="1440" y="24" width="210" height="44" rx="6" fill="#d5f0d5" stroke="#1a4e8a" stroke-width="2"/>
+<text x="1545" y="52" text-anchor="middle" fill="#0a1f3a" font-family="Arial" font-size="14" font-weight="bold">Закрыта</text>
+<text x="20" y="100" fill="#555" font-family="Arial" font-size="13">Роли и правила:</text>
+<text x="20" y="125" fill="#777" font-family="Arial" font-size="12">• Планирование → Ревью плана (жёлтый) → ToDo — как в варианте B</text>
+<text x="20" y="147" fill="#777" font-family="Arial" font-size="12">• Подтверждение (жёлтый): отдельный гейт — ревьюер проверяет готовый артефакт</text>
+<text x="20" y="169" fill="#777" font-family="Arial" font-size="12">• Два независимых ревью: план (до кода) и артефакт (после). Владелец закрывает после обоих вердиктов</text>
+<line x1="20" y1="200" x2="1660" y2="200" stroke="#ddd" stroke-width="1"/>
+<text x="20" y="220" fill="#1a7a2e" font-family="Arial" font-size="12">✓ Максимальная защита — ревью плана и ревью артефакта разделены. Домен-специфичный гейт артефакта</text>
+<text x="20" y="240" fill="#1a7a2e" font-family="Arial" font-size="12">✓ Подходит для крупных проектов (>100 карточек) или когда отказы артефактов систематические</text>
+<text x="20" y="270" fill="#a03030" font-family="Arial" font-size="12">✗ 7 активных статусов — самая длинная цепочка. Двойное ревью — риск зависания на каждом гейте</text>
+<text x="20" y="290" fill="#a03030" font-family="Arial" font-size="12">✗ Самая большая миграция (~35 карточек). Избыточно для текущего масштаба петли</text>
 </svg>
