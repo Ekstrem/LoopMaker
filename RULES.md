@@ -468,6 +468,7 @@ head-name», `rebase --abort` не работает) — отдельный сл
 | **Microservice Rust Developer (@MRD)** | только микросервисы: код, тесты, миграционный CLI как код | `Roles/MicroserviceRustDeveloper/RULES.MRD.md` |
 | **Platform Rust Developer (@PRD)** | всё платформенное на Rust: библиотеки, анализаторы, линтеры, инструментарий, навык | `Roles/PlatformRustDeveloper/RULES.PRD.md` |
 | **FrontEnd (@FE)** | клиент; контракты только от @AR, клиент не выдумывает структуру | `Roles/FrontEnd/RULES.FE.md` |
+| **TestEngineer (@TE)** | front e2e своим подпроектом в репо фронта (`<front>/e2e/`); UI-код не правит, контракт не придумывает | `Roles/TestEngineer/RULES.TestEngineer.md` |
 
 **Граница код/инфраструктура:** разработчик не имеет доступа к стендам и не выполняет живых прогонов;
 все инфраструктурные действия (сборка, выкатка, стенды, туннели, запуск миграций, шлюз, данные на стенде) — @DO.
