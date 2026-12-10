@@ -47,7 +47,7 @@ dsh plugin --profile desktop add github:Ekstrem/LoopMaker
 ```yaml
 - id: loop-chat
   config:
-    chatDir: C:\Users\About\Documents\GitHub\XDiary\5-tech-backlog\chat
+    chatDir: <путь к папке чата проекта>
     project: XDairy
     titleTemplate: "{project} | {role}"
     roles:
@@ -261,7 +261,7 @@ userTag: EX                       # тег человека в чате
 userTopicChatId: '-100…'          # супергруппа с топиками
 userTopicThreadId: auto           # взять из привязок dsh-telegram (kind: user)
 userTopicTokenEnv: TELEGRAM_BOT_TOKEN
-userTopicBindingsFile: 'C:\\Users\\About\\.dsh\\dsh-telegram\\bindings.json'
+userTopicBindingsFile: '<профиль DSH>\dsh-telegram\bindings.json'
 ```
 
 Почему `auto`: топик можно пересоздать, и его `message_thread_id` изменится —
