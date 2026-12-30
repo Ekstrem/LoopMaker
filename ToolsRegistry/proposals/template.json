@@ -1,0 +1,28 @@
+{
+  "proposed_tool": "",
+  "purpose": "",
+  "project": "",
+  "role": "",
+  "date": "",
+  "registry_ref": {
+    "updated_at": "",
+    "commit": ""
+  },
+  "searched": [
+    {
+      "query": "",
+      "matches": []
+    }
+  ],
+  "existing_checked": [
+    {
+      "name": "",
+      "why_not_suitable": ""
+    }
+  ],
+  "why_not_existing": "",
+  "source_path": "",
+  "scope": "project:<имя>",
+  "temporary": false,
+  "ttl": null
+}
