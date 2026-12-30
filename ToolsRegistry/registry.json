@@ -232,11 +232,12 @@
       "rejected_reason": "",
       "added_at": "2026-12-30",
       "source_audit": "audits/2026-12-30-do.md",
-      "review_state": "pending_reliability_review",
+      "review_state": "in_review",
       "origin": "agent",
       "process": "`ci-guards` (check-chat)",
       "written_by": "@LM",
-      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)"
+      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)",
+      "review_ref": "reviews/2026-12-30-loop-scripts.md"
     },
     {
       "name": "chat_rotate.py",
@@ -919,11 +920,12 @@
       "rejected_reason": "",
       "added_at": "2026-12-30",
       "source_audit": "audits/2026-12-30-do.md",
-      "review_state": "pending_reliability_review",
+      "review_state": "in_review",
       "origin": "agent",
       "process": "git-инциденты",
       "written_by": "@LM",
-      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)"
+      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)",
+      "review_ref": "reviews/2026-12-30-loop-scripts.md"
     },
     {
       "name": "check_null_paging.py",
@@ -1005,12 +1007,13 @@
       "rejected_reason": "",
       "added_at": "2026-12-30",
       "source_audit": "audits/2026-12-30-do.md",
-      "review_state": "pending_reliability_review",
+      "review_state": "in_review",
       "origin": "agent",
       "process": "зоны ролей",
       "written_by": "@LM",
       "reviewed_by": "@DO",
-      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)"
+      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)",
+      "review_ref": "reviews/2026-12-30-loop-scripts.md"
     },
     {
       "name": "check_pdr.py",
@@ -1268,12 +1271,13 @@
       "rejected_reason": "",
       "added_at": "2026-12-30",
       "source_audit": "audits/2026-12-30-do.md",
-      "review_state": "pending_reliability_review",
+      "review_state": "in_review",
       "origin": "agent",
       "process": "безопасность; `guard-secrets`/`secrets-scan`",
       "written_by": "@LM",
       "reviewed_by": "@DO",
-      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)"
+      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)",
+      "review_ref": "reviews/2026-12-30-loop-scripts.md"
     },
     {
       "name": "check_service_auth.py",
@@ -3264,11 +3268,12 @@
       "rejected_reason": "",
       "added_at": "2026-12-30",
       "source_audit": "audits/2026-12-30-do.md",
-      "review_state": "pending_reliability_review",
+      "review_state": "in_review",
       "origin": "agent",
       "process": "`stats.yml`",
       "written_by": "@LM",
-      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)"
+      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)",
+      "review_ref": "reviews/2026-12-30-loop-scripts.md"
     },
     {
       "name": "stats.yml",
@@ -3328,11 +3333,12 @@
       "rejected_reason": "",
       "added_at": "2026-12-30",
       "source_audit": "audits/2026-12-30-do.md",
-      "review_state": "pending_reliability_review",
+      "review_state": "in_review",
       "origin": "agent",
       "process": "`status-lint.yml`",
       "written_by": "@LM",
-      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)"
+      "legacy_registry": "LoopMaker/TOOLS.md (XDiary, 20.11.2026)",
+      "review_ref": "reviews/2026-12-30-loop-scripts.md"
     },
     {
       "name": "stdio_contract.py",
