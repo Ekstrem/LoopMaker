@@ -1,4 +1,4 @@
-# Общий реестр самодельных инструментов петли
+# Общий реестр инструментов и сценариев петли
 
 **Владелец реестра:** @TM (ToolsMaster). **Процессный владелец:** @LM (LoopMaster).  
 **Проекты:** XDiary, Chat, DigiTFactory, ExInfra — один реестр на все проекты.  
@@ -6,16 +6,16 @@
 
 ## Назначение
 
-Реестр отвечает на два вопроса: (1) какие **самодельные** инструменты уже есть, чтобы не создавать дубли; (2) какой у них источник правды, владелец, статус, полезность и эффективность. Он не заменяет правила проекта и не даёт роли права писать код: @TM переносит, регистрирует и оценивает; разработка — у владельца домена.
+**Хочу выполнить операцию** → [сценарии PowerShell](SCENARIOS.md). **Ищу существующий инструмент** → [инструменты и их статусы](REGISTRY.md). **Предлагаю уточнение к правилам** → [вопрос @LM про §26](proposals/powershell-scenarios-v1.md).
 
-**Граница:** стандартные DSH-инструменты (`pwsh`, `read`, `write`, `edit`, `grep`, `chat_*`, `job_*`, `todo_write`, `subagent`, `timeline_*`, ...) и внешние CLI (`git`, `gh`, `python`, `dotnet`, `cargo`, `ssh`, `scp`, `kubectl`, `k3s`, ...) — **не предмет реестра**. Они вынесены в [`STANDARD-TOOLS.md`](STANDARD-TOOLS.md) и показываются в аудитах только как контекст использования.
+Сценарий показывает, как применить уже доступные средства. Это не новая утилита, не выдача прав и не исключение из [§26](../RULES.md). Стандартные DSH и CLI не регистрируются как инструменты; они могут встречаться в примерах.
 
 ## Что лежит здесь
 
-- `registry.json` — **единственный машиночитаемый источник правды** самодельных инструментов.
-- `REGISTRY.md` — человекочитаемая проекция `registry.json`.
-- `STANDARD-TOOLS.md` — стандартные DSH/внешние CLI, исключённые из реестра.
-- `schema/registry.schema.json` — JSON Schema.
+- [`registry.json`](registry.json) — **единственный источник**: `entries` — самодельные инструменты, `scenarios` — карточки по идентификатору.
+- [`REGISTRY.md`](REGISTRY.md) и [`SCENARIOS.md`](SCENARIOS.md) — две проекции, не самостоятельные списки.
+- [`STANDARD-TOOLS.md`](STANDARD-TOOLS.md) — справка по стандартным DSH и внешним CLI.
+- [`schema/registry.schema.json`](schema/registry.schema.json) — JSON Schema v1; раздел `scenarios` необязателен для старых снимков.
 - `proposals/` — механизм «почему не существующий», шаблон заявки и проект ограничений тулинга ([`proposals/tooling-limits-v1.md`](proposals/tooling-limits-v1.md)) — предложение @LM.
 - `reviews/` — очередь и шаблон ревью надёжности до `accepted`.
 - `catalog/` — общий каталог самодельных инструментов; пока пуст, перенос — после `accepted`.
@@ -36,7 +36,27 @@
 
 Полные отчёты аудитов и CSV — в `audits/`.
 
-## Поля записи
+## Сценарии PowerShell
+
+На 30.12.2026: **8 карточек отдельно от 185 инструментов**. `audience` показывает, кому пригодится приём, а не права на запуск и не `scope` инструмента:
+
+- `common` — общие задачи нескольких ролей в нескольких проектах (5);
+- `role:<тег>` — профильная работа одной роли в разных проектах (2);
+- `project:<имя>` — зависимость от структуры или условий одного проекта (1).
+
+Поиск из корня LoopMaker по цели, без исполнения найденного текста:
+
+```powershell
+$db = Get-Content -Raw -Encoding UTF8 ToolsRegistry/registry.json | ConvertFrom-Json
+$db.scenarios.PSObject.Properties | Where-Object { $_.Value.purpose -match 'прогон' } | Select-Object Name, @{n='Цель'; e={$_.Value.purpose}}
+$db.scenarios.'ps.ci.watch' | Format-List
+```
+
+Ключ и `revision` задают версию, например `ps.ci.watch@1`. `reference` — справка о штатном применении; `candidate` — пример для проверки с владельцем домена. Это поле `maturity` карточки, а не приёмка инструмента. За карточки отвечает @TM. Новая цель — новый ID; изменение шагов, условий, параметров или смысла результата — следующая ревизия. Прежняя версия остаётся в Git.
+
+При обновлении правьте `scenarios`, затем синхронизируйте `SCENARIOS.md` в том же изменении. Сверяйте уникальность ключей, переменные `steps` с `parameters`, источники и ссылки `tool_refs` с именами в `entries`. Схема проверяет структуру, но не права, безопасность команд и не связи между записями. Не добавляйте секреты, личные пути или содержимое сессий.
+
+## Поля записи инструмента
 
 `name`, `kind` (`script` / `plugin` / `mcp` / `workflow` / `api` / `ssh` / `other`), `scope` (`universal` / `project:<имя>` / `adapted`), `purpose`, `source`, `owner`, `used_by`, `usefulness`, `efficiency`, `status` (`accepted` / `candidate` / `rejected` / `superseded`), `rejected_reason`.
 Дополнительно: `origin: agent`, `review_state`, `source_audit`, `added_at`, `legacy_registry`, `process`, `dependencies`, `written_by`, `reviewed_by`.
