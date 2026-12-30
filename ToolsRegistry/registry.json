@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "title": "LoopMaker Tools Registry",
-  "description": "Общий реестр самодельных (агентских) инструментов ролей петли: один реестр на все проекты XDiary, Chat, DigiTFactory, ExInfra. Стандартные DSH-инструменты и внешние CLI сюда не входят — см. STANDARD-TOOLS.md.",
+  "description": "Общий реестр петли для XDiary, Chat, DigiTFactory и ExInfra. entries — самодельные инструменты ролей; scenarios — добровольные сценарии применения существующих средств.",
   "owner": "@TM (ToolsMaster)",
   "process_owner": "@LM (LoopMaster)",
   "updated_at": "2026-12-30",
   "source_of_truth": "registry.json",
-  "notes": "Реестр хранит только инструменты, созданные/поддерживаемые ролями (скрипты, плагины, MCP-серверы, workflow, обёртки). Стандартные инструменты DSH и внешние CLI — отдельная справка STANDARD-TOOLS.md. Project TOOLS.md are projections; accepted — только после ревью надёжности; @TM не пишет код инструментов.",
+  "notes": "Стандартные DSH и CLI — зависимости, не записи entries (см. STANDARD-TOOLS.md). Карточка сценария не регистрирует файл, не даёт прав и не меняет статус инструмента. Проектные TOOLS.md — проекции; accepted — только после ревью надёжности; @TM не пишет код инструментов.",
   "entries": [
     {
       "name": "apim-auth.yml",
@@ -3911,5 +3911,131 @@
       "review_state": "recorded_rejected",
       "origin": "agent"
     }
-  ]
+  ],
+  "scenarios": {
+    "ps.git.context": {
+      "revision": 1,
+      "audience": "common",
+      "maturity": "reference",
+      "purpose": "Уточнить ветку, состояние рабочего дерева и последние коммиты",
+      "requires": "Git; нужный локальный репозиторий с историей. Данные об удалённой ветке могут быть устаревшими.",
+      "parameters": {},
+      "steps": [
+        "git status --short --branch",
+        "git log -5 --oneline"
+      ],
+      "result": "Ветка или detached HEAD, изменённые и неотслеживаемые пути по настройкам Git, до пяти коммитов. Команды не подготавливают изменения к коммиту.",
+      "source": "git status -h; git log -h",
+      "tool_refs": []
+    },
+    "ps.git.changes": {
+      "revision": 1,
+      "audience": "common",
+      "maturity": "reference",
+      "purpose": "Разделить подготовленные и неподготовленные изменения Git",
+      "requires": "Git; корень нужного рабочего дерева. Для новых неотслеживаемых файлов отдельно смотрите статус.",
+      "parameters": {},
+      "steps": [
+        "git diff --stat",
+        "git diff --cached --stat"
+      ],
+      "result": "Сначала сводка различий рабочего дерева с индексом, затем индекса с HEAD. Пустая сводка относится только к своему сравнению.",
+      "source": "git diff -h",
+      "tool_refs": []
+    },
+    "ps.ci.find": {
+      "revision": 1,
+      "audience": "common",
+      "maturity": "reference",
+      "purpose": "Найти прогон CI для нужного коммита ветки",
+      "requires": "GitHub CLI с доступом на чтение Actions. Заранее известны ожидаемые SHA и процесс CI.",
+      "parameters": {
+        "Repo": "Строка OWNER/REPO из разрешённого списка репозиториев GitHub.",
+        "Branch": "Строка: точное короткое имя существующей ветки этого репозитория, без начального дефиса."
+      },
+      "steps": [
+        "gh run list -R $Repo --branch $Branch --limit 5 --json 'databaseId,headSha,workflowName,status,conclusion'"
+      ],
+      "result": "До пяти записей. Сверьте headSha и workflowName перед выбором databaseId. Нет однозначного совпадения — прогон не определён; не берите первый наугад.",
+      "source": "gh run list --help",
+      "tool_refs": []
+    },
+    "ps.ci.watch": {
+      "revision": 1,
+      "audience": "common",
+      "maturity": "reference",
+      "purpose": "Дождаться завершения известного прогона CI",
+      "requires": "GitHub CLI с доступом к проверкам; сверены репозиторий, SHA и процесс CI. Ограничьте время ожидания снаружи. По справке gh run watch не поддерживает fine-grained PAT.",
+      "parameters": {
+        "Repo": "Строка OWNER/REPO из разрешённого списка репозиториев GitHub.",
+        "RunId": "Положительное целое: подтверждённый databaseId прогона в этом репозитории, не номер PR."
+      },
+      "steps": [
+        "gh run watch $RunId -R $Repo --exit-status"
+      ],
+      "result": "Ход и итог одного прогона. При ненулевом коде отличайте неуспех CI от ошибки доступа или связи. Если ожидание прервано, итог неизвестен. Перезапуска нет.",
+      "source": "gh run watch --help",
+      "tool_refs": []
+    },
+    "ps.loop.status-stats": {
+      "revision": 1,
+      "audience": "common",
+      "maturity": "candidate",
+      "purpose": "Сопоставить замечания по статусам задач со статистикой петли",
+      "requires": "Python 3; корень доверенного проекта с обеими проверенными версиями скриптов, loop.config.json и блоком статистики README. Сверьте набор папок и задач у обеих проверок.",
+      "parameters": {},
+      "steps": [
+        "python -B tools/status_lint.py --report",
+        "python -B tools/stats.py"
+      ],
+      "result": "Замечания и таблица по статусам без записи в README. Режим --report может вернуть 0 при замечаниях. Нет папок или файлов — «нет данных»; разные выборки — «несопоставимо».",
+      "source": "LoopMaker/tools/status_lint.py и tools/stats.py; reviews/2026-12-30-loop-scripts.md",
+      "tool_refs": ["status_lint.py", "stats.py"]
+    },
+    "ps.ci.jobs": {
+      "revision": 1,
+      "audience": "role:DO",
+      "maturity": "candidate",
+      "purpose": "Локализовать сбой CI по заданиям и шагам без выгрузки логов",
+      "requires": "GitHub CLI с доступом на чтение Actions. Известен нужный прогон и ожидаемый SHA. Проверяется последняя попытка этого прогона.",
+      "parameters": {
+        "Repo": "Строка OWNER/REPO из разрешённого списка репозиториев GitHub.",
+        "RunId": "Положительное целое: подтверждённый databaseId прогона в этом репозитории, не номер PR."
+      },
+      "steps": [
+        "gh run view $RunId -R $Repo --json 'headSha,status,conclusion,jobs'"
+      ],
+      "result": "Сверьте headSha; в jobs найдите неуспешные задания и шаги. Код 0 означает получение данных, не успех CI. Это место сбоя, не доказанная причина и не запрос перезапуска.",
+      "source": "gh run view --help",
+      "tool_refs": []
+    },
+    "ps.rust.fmt": {
+      "revision": 1,
+      "audience": "role:MRD",
+      "maturity": "reference",
+      "purpose": "Проверить форматирование Rust без исправления файлов",
+      "requires": "Корень доверенного рабочего пространства Cargo; установлены версии Rust и rustfmt, соответствующие CI проекта.",
+      "parameters": {},
+      "steps": [
+        "cargo fmt --all -- --check"
+      ],
+      "result": "Код 0 — форматирование соответствует настройкам. Иначе отличайте различия в форматировании от ошибки окружения. Сборка и тесты не проверяются.",
+      "source": "Chat.Rust/.github/workflows/ci.yml; DigiTFactory.Rust.Libraries/README.md",
+      "tool_refs": []
+    },
+    "ps.xdiary.markdown": {
+      "revision": 1,
+      "audience": "project:XDiary",
+      "maturity": "candidate",
+      "purpose": "Найти управляющие символы и маркеры конфликтов в Markdown XDiary",
+      "requires": "Python 3; корень доверенного XDiary и право чтения всех проверяемых документов. Маски заданы в скрипте: 5-tech-backlog, 04-architecture, README.md и CHANGELOG.md; _dialogue.md исключён.",
+      "parameters": {},
+      "steps": [
+        "python -B tools/check_nul.py"
+      ],
+      "result": "FAIL и код 1 — найдены дефекты. OK и код 0 значимы только при непустой выборке без ошибок чтения в stderr. Не подтверждает чистоту остальных файлов.",
+      "source": "XDiary/tools/check_nul.py; reviews/2026-12-30-loop-scripts.md",
+      "tool_refs": ["check_nul.py"]
+    }
+  }
 }
