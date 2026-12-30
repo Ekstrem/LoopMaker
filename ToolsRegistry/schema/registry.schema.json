@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ekstrem/ToolsRegistry/raw/main/schema/registry.schema.json",
+  "title": "LoopMaker Tools Registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated_at",
+    "owner",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "process_owner": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "source_of_truth": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "scope",
+          "purpose",
+          "source",
+          "owner",
+          "used_by",
+          "usefulness",
+          "efficiency",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "ssh",
+              "api",
+              "script",
+              "plugin",
+              "mcp",
+              "workflow",
+              "other"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(universal|adapted|project:[A-Za-z0-9_.-]+)$"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "used_by": {
+            "type": "string"
+          },
+          "usefulness": {
+            "type": "string"
+          },
+          "efficiency": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "candidate",
+              "rejected",
+              "superseded"
+            ]
+          },
+          "rejected_reason": {
+            "type": "string"
+          },
+          "review_state": {
+            "type": "string"
+          },
+          "source_audit": {
+            "type": "string"
+          },
+          "added_at": {
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "agent"
+            ]
+          },
+          "process": {
+            "type": "string"
+          },
+          "dependencies": {
+            "type": "string"
+          },
+          "written_by": {
+            "type": "string"
+          },
+          "reviewed_by": {
+            "type": "string"
+          },
+          "legacy_registry": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
