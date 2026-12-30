@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="560" viewBox="0 0 1500 560">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#3a6a9e"/>
+  </marker>
+</defs>
+<rect width="1500" height="560" fill="#fafbfc"/>
+<text x="36" y="42" font-family="Arial, sans-serif" font-size="25" font-weight="bold" fill="#0a1f3a">PDR-054 · A. Хуки харнесов — контроль до записи</text>
+<text x="36" y="68" font-family="Arial, sans-serif" font-size="14" fill="#555">Тонкий адаптер в каждом харнесе читает общий registry.json; источник правды не меняется.</text>
+<rect x="1190" y="24" width="270" height="36" rx="18" fill="#dce9f8" stroke="#2f5f98"/>
+<text x="1325" y="47" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1a4e8a">C4 · вариант A</text>
+
+<rect x="50" y="130" width="230" height="120" rx="10" fill="#e8f0fb" stroke="#1a4e8a" stroke-width="2"/>
+<text x="70" y="154" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#1a4e8a">C4 · РОЛЬ</text>
+<text x="70" y="182" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0a1f3a">Агент роли</text>
+<text x="70" y="205" font-family="Arial, sans-serif" font-size="13" fill="#33414d">готовит новый скрипт</text>
+<text x="70" y="226" font-family="Arial, sans-serif" font-size="13" fill="#33414d">вызывает инструмент</text>
+
+<line x1="280" y1="190" x2="340" y2="190" stroke="#3a6a9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+<rect x="350" y="115" width="410" height="135" rx="10" fill="#dce9f8" stroke="#2f5f98" stroke-width="2"/>
+<text x="370" y="139" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#2f5f98">C4 · КОНТЕЙНЕР: ХАРНЕС</text>
+<text x="370" y="167" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0a1f3a">pre-tool hook</text>
+<text x="370" y="192" font-family="Arial, sans-serif" font-size="13" fill="#33414d">DSH 0.4.0-rc.2: tools/pre-execute</text>
+<text x="370" y="213" font-family="Arial, sans-serif" font-size="13" fill="#33414d">другой харнес: собственный адаптер</text>
+<text x="370" y="234" font-family="Arial, sans-serif" font-size="13" fill="#33414d">политика — общий файл реестра</text>
+
+<line x1="760" y1="180" x2="870" y2="180" stroke="#3a6a9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="815" y="169" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#555">решение</text>
+
+<rect x="880" y="115" width="280" height="135" rx="10" fill="#fff3d9" stroke="#b07a1a" stroke-width="2"/>
+<text x="900" y="139" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#9a6b12">C4 · КОМПОНЕНТ ХУКА</text>
+<text x="900" y="167" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0a1f3a">allow / ask / deny</text>
+<text x="900" y="192" font-family="Arial, sans-serif" font-size="13" fill="#33414d">ask/deny — со ссылкой</text>
+<text x="900" y="213" font-family="Arial, sans-serif" font-size="13" fill="#33414d">на карточку существующего</text>
+<text x="900" y="234" font-family="Arial, sans-serif" font-size="13" fill="#33414d">до записи файла</text>
+
+<line x1="530" y1="250" x2="530" y2="320" stroke="#3a6a9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="518" y="290" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#555">запрос</text>
+<line x1="600" y1="330" x2="600" y2="260" stroke="#3a6a9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="612" y="300" font-family="Arial, sans-serif" font-size="12" fill="#555">кандидаты</text>
+
+<rect x="350" y="330" width="410" height="110" rx="10" fill="#eef6ed" stroke="#3d7a4a" stroke-width="2"/>
+<text x="370" y="354" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#3d7a4a">C4 · ФАЙЛ В GIT</text>
+<text x="370" y="382" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0a1f3a">registry.json</text>
+<text x="370" y="405" font-family="Arial, sans-serif" font-size="13" fill="#33414d">поиск по имени и пути</text>
+<text x="370" y="426" font-family="Arial, sans-serif" font-size="13" fill="#33414d">правило: новый скрипт вне tools/</text>
+
+<rect x="880" y="330" width="390" height="110" rx="10" fill="#f4f4f4" stroke="#8a949c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="900" y="354" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#6d7780">ВНЕ КОНТУРА A</text>
+<text x="900" y="382" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#3b4650">не гарантируется</text>
+<text x="900" y="405" font-family="Arial, sans-serif" font-size="13" fill="#4e5963">запись через shell/внешний процесс</text>
+<text x="900" y="426" font-family="Arial, sans-serif" font-size="13" fill="#4e5963">ручная правка; харнес без хука</text>
+
+<text x="50" y="490" font-family="Arial, sans-serif" font-size="14" fill="#0a1f3a"><tspan font-weight="bold">Что меняется:</tspan> ранний сигнал до записи; один реестр для всех хуков.</text>
+<text x="50" y="514" font-family="Arial, sans-serif" font-size="14" fill="#0a1f3a"><tspan font-weight="bold">Для запуска:</tspan> хук установлен и настроен в каждом используемом харнесе.</text>
+<text x="50" y="544" font-family="Arial, sans-serif" font-size="12" fill="#777">Схема показывает только контур варианта A. Общие для всех PR- и @TM-этапы здесь не изображены.</text>
+</svg>
