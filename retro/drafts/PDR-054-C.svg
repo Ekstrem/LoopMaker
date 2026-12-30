@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="560" viewBox="0 0 1500 560">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#3a6a9e"/>
+  </marker>
+</defs>
+<rect width="1500" height="560" fill="#fafbfc"/>
+<text x="36" y="42" font-family="Arial, sans-serif" font-size="25" font-weight="bold" fill="#0a1f3a">PDR-054 · C. Постфактум-проверка: коммит → PR → до merge</text>
+<text x="36" y="68" font-family="Arial, sans-serif" font-size="14" fill="#555">Единый git-гейт после PR-триггера. Файл уже создан; проверяется факт, а не намерение.</text>
+<rect x="1190" y="24" width="270" height="36" rx="18" fill="#fff3d9" stroke="#b07a1a"/>
+<text x="1325" y="47" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#9a6b12">C4 · вариант C</text>
+
+<rect x="40" y="130" width="220" height="120" rx="10" fill="#e8f0fb" stroke="#1a4e8a" stroke-width="2"/>
+<text x="60" y="154" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#1a4e8a">C4 · РОЛЬ</text>
+<text x="60" y="182" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0a1f3a">Агент роли</text>
+<text x="60" y="205" font-family="Arial, sans-serif" font-size="13" fill="#33414d">пишет новый скрипт</text>
+<text x="60" y="226" font-family="Arial, sans-serif" font-size="13" fill="#33414d">коммитит в ветку</text>
+
+<line x1="260" y1="190" x2="290" y2="190" stroke="#3a6a9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+<rect x="300" y="115" width="290" height="135" rx="10" fill="#eef6ed" stroke="#3d7a4a" stroke-width="2"/>
+<text x="320" y="139" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#3d7a4a">C4 · КОНТЕЙНЕР: GIT / PR</text>
+<text x="320" y="167" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0a1f3a">Ветка и diff</text>
+<text x="320" y="192" font-family="Arial, sans-serif" font-size="13" fill="#33414d">новый .py / .sh / .ps1</text>
+<text x="320" y="213" font-family="Arial, sans-serif" font-size="13" fill="#33414d">блок «Инструменты» / PR</text>
+<text x="320" y="234" font-family="Arial, sans-serif" font-size="13" fill="#33414d">проверка после коммита</text>
+
+<line x1="590" y1="180" x2="630" y2="180" stroke="#3a6a9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+<rect x="640" y="110" width="400" height="150" rx="10" fill="#dce9f8" stroke="#2f5f98" stroke-width="2"/>
+<text x="660" y="134" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#2f5f98">C4 · КОМПОНЕНТ В CI</text>
+<text x="660" y="162" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0a1f3a">tools/check_paths.py</text>
+<text x="660" y="187" font-family="Arial, sans-serif" font-size="13" fill="#33414d">новый самодельный скрипт вне tools/</text>
+<text x="660" y="208" font-family="Arial, sans-serif" font-size="13" fill="#33414d">есть декларация и запись в реестре?</text>
+<text x="660" y="229" font-family="Arial, sans-serif" font-size="13" fill="#33414d">решение по loop.config.json</text>
+<text x="660" y="249" font-family="Arial, sans-serif" font-size="12" font-style="italic" fill="#4e5963">гейт коммита; семантику не оценивает</text>
+
+<line x1="1040" y1="180" x2="1080" y2="180" stroke="#3a6a9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="1060" y="169" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#555">PR</text>
+
+<rect x="1090" y="115" width="340" height="135" rx="10" fill="#fff3d9" stroke="#b07a1a" stroke-width="2"/>
+<text x="1110" y="139" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#9a6b12">C4 · РЕШЕНИЕ ГЕЙТА</text>
+<text x="1110" y="167" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0a1f3a">advisory / blocking</text>
+<text x="1110" y="192" font-family="Arial, sans-serif" font-size="13" fill="#33414d">advisory — warning, merge возможен</text>
+<text x="1110" y="213" font-family="Arial, sans-serif" font-size="13" fill="#33414d">blocking — rc=1, нужна доработка</text>
+<text x="1110" y="234" font-family="Arial, sans-serif" font-size="13" fill="#33414d">цель — не пропустить дубль в main</text>
+
+<path d="M 460 330 L 460 300 L 660 300 L 660 270" fill="none" stroke="#3a6a9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="472" y="293" font-family="Arial, sans-serif" font-size="12" fill="#555">режим</text>
+<line x1="770" y1="330" x2="770" y2="270" stroke="#3a6a9e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="784" y="306" font-family="Arial, sans-serif" font-size="12" fill="#555">запись</text>
+
+<rect x="340" y="330" width="240" height="110" rx="10" fill="#eef6ed" stroke="#3d7a4a" stroke-width="2"/>
+<text x="360" y="354" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#3d7a4a">C4 · ФАЙЛ НАСТРОЙКИ</text>
+<text x="360" y="382" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0a1f3a">loop.config.json</text>
+<text x="360" y="405" font-family="Arial, sans-serif" font-size="13" fill="#33414d">tooling_lint</text>
+<text x="360" y="426" font-family="Arial, sans-serif" font-size="13" fill="#33414d">advisory / blocking</text>
+
+<rect x="620" y="330" width="300" height="110" rx="10" fill="#eef6ed" stroke="#3d7a4a" stroke-width="2"/>
+<text x="640" y="354" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#3d7a4a">C4 · ФАЙЛ В GIT</text>
+<text x="640" y="382" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0a1f3a">ToolsRegistry/registry.json</text>
+<text x="640" y="405" font-family="Arial, sans-serif" font-size="13" fill="#33414d">наличие записи</text>
+<text x="640" y="426" font-family="Arial, sans-serif" font-size="13" fill="#33414d">кандидаты и дубли</text>
+
+<rect x="1110" y="330" width="340" height="110" rx="10" fill="#f4f4f4" stroke="#8a949c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1130" y="354" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1" fill="#6d7780">ВНЕ КОНТУРА C</text>
+<text x="1130" y="382" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#3b4650">не видно гейту</text>
+<text x="1130" y="405" font-family="Arial, sans-serif" font-size="13" fill="#4e5963">временные файлы вне репозитория</text>
+<text x="1130" y="426" font-family="Arial, sans-serif" font-size="13" fill="#4e5963">inline shell-обёртки и смысл дубля</text>
+
+<text x="40" y="490" font-family="Arial, sans-serif" font-size="14" fill="#0a1f3a"><tspan font-weight="bold">Что меняется:</tspan> проверка после создания файла до merge — после PR-триггера и для всего diff.</text>
+<text x="40" y="514" font-family="Arial, sans-serif" font-size="14" fill="#0a1f3a"><tspan font-weight="bold">Что остаётся ручным:</tspan> смысловой дубль — @TM; запись вне git гейт не видит.</text>
+<text x="40" y="544" font-family="Arial, sans-serif" font-size="12" fill="#777">Для запуска C нужны PR-триггер в CI и tooling-правило для всего diff; иначе это локальный/advisory-сигнал.</text>
+</svg>
