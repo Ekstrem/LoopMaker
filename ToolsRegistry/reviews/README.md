@@ -16,7 +16,7 @@
 
 ## Очередь (30.12.2026)
 
-1. Импортированные существующие инструменты XDiary из `LoopMaker/TOOLS.md` (@LM, 20.11.2026) — сверить источник правды, владельца и статус; особенно общие loop-скрипты: `check_secrets.py`, `check_nul.py`, `chat_lint.py`, `stats.py`, `check_paths.py`, `status_lint.py` — активное использование @DO/@AR/@BE/@MRD; проверить и решить, можно ли принять как общие (`universal`/LoopMaker).  
+1. Импортированные существующие инструменты XDiary из `LoopMaker/TOOLS.md` (@LM, 20.11.2026) — сверить источник правды, владельца и статус; особенно общие loop-скрипты: `check_secrets.py`, `check_nul.py`, `chat_lint.py`, `stats.py`, `check_paths.py`, `status_lint.py` — активное использование @DO/@AR/@BE/@MRD; проверить и решить, можно ли принять как общие (`universal`/LoopMaker).
    Ход: `in_review` с 30.12.2026; первичный разбор — [`2026-12-30-loop-scripts.md`](2026-12-30-loop-scripts.md); решение @LM ожидается.
 2. Проектные наборы ExInfra (`gitlab-push-exinfra.sh`, `render-apps.py`, `tools-lint.py`, `canary-*`, `wait-final.py`) — высокий объём вызовов и заметная доля сбоев; разобрать причины.
 3. Инструменты @AR/@BE/@MRD (`check_adr*`, `check_docs_size.py`, `check_artifact.py`, `gen_openapi.py`, `compare_messages.py` и др.) — подтвердить источник правды и владельца.
