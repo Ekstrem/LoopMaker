@@ -6,7 +6,7 @@
 
     python tools/what_triggers.py                 # изменения в рабочем дереве vs origin/main
     python tools/what_triggers.py --range HEAD~1..HEAD
-    python tools/what_triggers.py --paths docs/pdr/PDR-19.md tools/foo.py
+    python tools/what_triggers.py --paths docs/pdl/принято/PDR-051-responsibility-matrix.md tools/foo.py
 
 Код 1 — если запустится хотя бы один workflow (то есть пуш «тяжёлый»), 0 — если тишина.
 """
@@ -30,7 +30,7 @@ def matches(pattern, path):
         return re.match("^%s$" % rx, p) is not None
     if "/" not in pattern:
         # GitHub: `*` не пересекает `/`, поэтому `*.md` покрывает только файлы в корне.
-        # Именно из-за этого `docs/pdr/*.md` до сих пор триггерит `ci-tests`.
+        # Например, `*.md` не исключает вложенные документы из `docs/pdl/`.
         return "/" not in p and fnmatch.fnmatch(p, pattern)
     return fnmatch.fnmatch(p, pattern)
 

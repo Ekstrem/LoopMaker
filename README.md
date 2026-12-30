@@ -7,6 +7,8 @@
 Проверено на проекте XDiary: 6 ролей, 40 задач, два бэклога, чат без merge-конфликтов
 по конструкции (один писатель на файл).
 
+[Журнал решений PDL](docs/pdl/README.md) · [Идеи D-xx](docs/pdl/идеи/README.md) · [Ретроспективы](retro/README.md) · [База знаний](docs/knowledge-base/README.md)
+
 ## Процесс SDD (ветка TOBE-27-01)
 
 В [`process/sdd/`](process/sdd/README.md) — процесс, который команда Chat пилотировала

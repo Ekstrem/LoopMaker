@@ -12,17 +12,24 @@
 """
 import argparse
 import datetime
-import glob
-import os
+from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote, urlsplit
 
-REQUIRED = ["Статус", "Владелец", "Согласования"]
+REQUIRED = ["Владелец", "Согласования"]  # Статус проверяется отдельно вместе с путём.
 OPTIONS_HEAD = "## Варианты"
 CRITERIA = ("## Критерий", "## Критерий приёмки", "## Метрика")
-STATUSES = ("принято", "обсуждается", "отклонено", "заменено")
-# Раскладка по статусам (владелец 30.12.2026): имя папки = статус решения.
-STATUS_DIRS = ("принято", "обсуждается", "отклонено")
+STATUS_DIRS = ("черновик", "предложено", "обсуждается", "принято", "отклонено", "заменено")
+# Ранние записи: «- **Статус:** Предложено (владельцу)» вместо строки таблицы.
+STATUS_RE = re.compile(
+    r"^[ \t]*(?:\|[ \t]*\*\*Статус\*\*[ \t]*\||(?:-[ \t]+)?\*\*Статус:\*\*)[ \t]*([^|\r\n]*)",
+    re.MULTILINE | re.IGNORECASE,
+)
+APPENDICES = {
+    "PDR-034-issues.md", "PDR-047-CHECKLIST.md", "PDR-047-FALLBACK.md", "PDR-047-MIGRATION-PLAN.md",
+}
+LINK_RE = re.compile(r"\]\(\s*<?([^\s<>()]+)>?\s*\)")
 # v2: что добавлено к обязательному минимуму
 V2_SECTIONS = (
     ("## Решение", "раздел «Решение» (или «Рекомендация»)"),
@@ -43,34 +50,64 @@ def file_date(body):
         return None
 
 
-def check(path, name, index, since):
+def index_targets(index):
+    for link in LINK_RE.findall(index):
+        url = urlsplit(link)
+        if url.scheme or url.netloc:
+            continue  # В индексе есть и ссылки на журнал другого проекта.
+        target = unquote(url.path).removeprefix("./")
+        if re.search(r"(?:^|/)PDR-[^/]+\.(?:md|svg)$", target):
+            yield target
+
+
+def check_layout(directory, records, attachments):
     problems = []
-    body = open(path, encoding="utf-8-sig").read()
-    # Файл должен лежать в папке своего статуса (владелец 30.12.2026).
-    folder = os.path.basename(os.path.dirname(path.rstrip(os.sep)))
-    if folder not in STATUS_DIRS:
-        problems.append("%s: лежит вне папок статусов (%s); перенесите в %s" % (
-            name, folder or "корень docs/pdr", "/".join(STATUS_DIRS)))
+    if not records:
+        problems.append("в docs/pdl нет записей PDR")
+    index = directory / "README.md"
+    if not index.is_file():
+        problems.append("нет индекса docs/pdl/README.md")
+    else:
+        linked = set(index_targets(index.read_text(encoding="utf-8-sig")))
+        actual = set(records) | attachments
+        for rel in sorted(actual - linked):
+            problems.append("%s: нет ссылки в индексе docs/pdl/README.md" % rel)
+        for rel in sorted(linked - actual):
+            problems.append("индекс ссылается на отсутствующий %s" % rel)
+
+    parents = set()
+    for rel, body in records.items():
+        path = Path(rel)
+        folder = path.parent.as_posix()
+        parents.add((folder, path.stem.split("-", 2)[1]))
+        if folder not in STATUS_DIRS:
+            problems.append("%s: вне папок статусов docs/pdl" % rel)
+        match = STATUS_RE.search(body)
+        value = match[1].strip() if match else ""
+        if not value:
+            problems.append("%s: нет поля «Статус» или оно пусто" % rel)
+            continue
+        stated = value.split()[0].casefold()
+        if stated not in STATUS_DIRS:
+            problems.append("%s: неизвестный статус «%s»" % (rel, value))
+        elif folder in STATUS_DIRS and stated != folder:
+            problems.append("%s: статус «%s» не совпадает с папкой «%s»" % (rel, stated, folder))
+    for rel in sorted(attachments):
+        path = Path(rel)
+        if (path.parent.as_posix(), path.stem.split("-", 2)[1]) not in parents:
+            problems.append("%s: рядом нет основной записи PDR с этим номером" % rel)
+    return problems
+
+
+def check_format(name, body, since):
+    problems = []
     for field in REQUIRED:
         if "| **%s** |" % field not in body:
             problems.append("%s: нет поля «%s»" % (name, field))
-    m = re.search(r"\*\*Статус\*\*\s*\|\s*([^|]+)", body)
-    if not m:
-        problems.append("%s: статус не читается" % name)
-    elif not any(s in m.group(1).strip() for s in STATUSES):
-        problems.append("%s: неизвестный статус «%s»" % (name, m.group(1).strip()))
-    else:
-        # Статус в шапке должен совпадать с папкой (иначе файл лежит не там, где заявляет).
-        stated = next(s for s in STATUSES if s in m.group(1).strip())
-        if folder in STATUS_DIRS and stated != folder:
-            problems.append("%s: статус «%s» не совпадает с папкой «%s»" % (name, stated, folder))
     if OPTIONS_HEAD not in body:
         problems.append("%s: нет раздела «Варианты»" % name)
     if not any(c in body for c in CRITERIA):
         problems.append("%s: нет раздела «Критерий»/«Метрика»" % name)
-    if name not in index:
-        problems.append("%s: нет строки в индексе docs/pdr/README.md" % name)
-
     d = file_date(body)
     is_new = d is not None and d >= since
     if is_new:
@@ -91,46 +128,38 @@ def main():
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
 
-    root = args.root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    pdr_dir = os.path.join(root, "docs", "pdr")
-    if not os.path.isdir(pdr_dir):
-        print("check_pdr: нет папки docs/pdr")
+    root = Path(args.root) if args.root else Path(__file__).resolve().parents[1]
+    directory = root / "docs" / "pdl"
+    if not directory.is_dir():
+        print("check_pdr: нет папки docs/pdl")
         return 1
     since = datetime.date.fromisoformat(args.since)
 
-    index_path = os.path.join(pdr_dir, "README.md")
-    index = open(index_path, encoding="utf-8-sig").read() if os.path.exists(index_path) else ""
+    records, attachments = {}, set()
+    for path in sorted(directory.rglob("PDR-*")):
+        if not path.is_file() or path.suffix not in (".md", ".svg"):
+            continue
+        rel = path.relative_to(directory).as_posix()
+        if path.name in APPENDICES or path.suffix == ".svg":
+            attachments.add(rel)
+        else:
+            records[rel] = path.read_text(encoding="utf-8-sig")
 
-    problems, new_count, old_count = [], 0, 0
-    files = sorted(glob.glob(os.path.join(pdr_dir, "*", "PDR-*.md")))
-    # Файлы в корне docs/pdr/ — тоже нарушение раскладки, гейт их видит и ругается.
-    files += sorted(glob.glob(os.path.join(pdr_dir, "PDR-*.md")))
-    for path in files:
-        name = os.path.basename(path)
-        found, is_new = check(path, name, index, since)
+    layout = check_layout(directory, records, attachments)
+    problems, new_count = [], 0
+    for name, body in records.items():
+        found, is_new = check_format(name, body, since)
         problems.extend(found)
-        new_count += 1 if is_new else 0
-        old_count += 0 if is_new else 1
-
-    # Ссылки индекса ведут в подпапки статусов: (принято/PDR-NNN.md) или (обсуждается/PDR-NNN.md).
-    known = {os.path.basename(p) for p in files}
-    for target in sorted(set(re.findall(r"\(([^()]*PDR-\d+\.md)\)", index))):
-        rel = target.split("/")[-1]
-        full = os.path.join(pdr_dir, *target.split("/"))
-        if not os.path.exists(full):
-            problems.append("индекс ссылается на отсутствующий %s" % target)
-        elif rel not in known:
-            problems.append("индекс ссылается на %s вне папок статусов" % target)
-
-    print("check_pdr: файлов %d (v2-правила: %d, старый минимум: %d), нарушений %d"
-          % (len(files), new_count, old_count, len(problems)))
-    for item in problems[:30]:
+        new_count += int(is_new)
+    print("check_pdr: записей %d (v2: %d, старый минимум: %d), приложений и схем %d"
+          % (len(records), new_count, len(records) - new_count, len(attachments)))
+    print("check_pdr: раскладка и индекс — ошибок %d; формат — замечаний %d"
+          % (len(layout), len(problems)))
+    for item in (layout + problems)[:30]:
         print("  ", item)
-    if problems and not args.report:
-        print("")
-        print("Формат: docs/pdr/TEMPLATE.md (канон LoopMaker/templates/pdr.md) — варианты, протокол, "
-              "обязательства, комплаенс.")
-        return 1
+    if layout or problems:
+        print("Индекс: docs/pdl/README.md; формат: templates/pdr.md")
+        return 0 if args.report else 1
     print("check_pdr: формат и индекс в порядке")
     return 0
 
