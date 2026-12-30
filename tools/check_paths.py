@@ -14,6 +14,8 @@
     python tools/check_paths.py --range A..B --report-only
     python tools/check_paths.py --zones              # карта зон
     python tools/check_paths.py --zones --strict     # только ядро
+    python tools/check_paths.py --tooling --range A..B  # только tooling-lint
+    python tools/check_paths.py --tooling-selftest
 
 Выход 1 — найдены вылеты за зону (в CI это красный job).
 """
@@ -28,6 +30,15 @@ CONFIG = "loop.config.json"
 
 # feat(be): ...   chat(te): ...   fix(9-tests): ...   be:
 CONV = re.compile(r"^([a-zA-Z][\w-]*)(?:\(([^)]+)\))?!?:\s")
+SCRIPT_EXTENSIONS = {
+    ".py", ".ps1", ".sh", ".mjs", ".js", ".bat", ".cmd", ".rb", ".pl",
+}
+TOOLING_DECL_FIELDS = (
+    "Новый инструмент",
+    "Проверено в реестре",
+    "Почему не существующий",
+    "Тип",
+)
 
 
 def repo_root():
@@ -95,6 +106,195 @@ def git(*args):
     if out.returncode != 0:
         sys.exit("git %s: %s" % (" ".join(args), out.stderr.decode("utf-8", "ignore").strip()))
     return out.stdout.decode("utf-8", "ignore")
+
+
+def added_files(rng):
+    raw = git("diff", "--name-only", "--diff-filter=A", "--no-renames", rng)
+    return [line.strip().replace("\\", "/") for line in raw.splitlines() if line.strip()]
+
+
+def load_registry(path):
+    """Вернуть список записей реестра или None, если файл недоступен."""
+    if not path:
+        return None
+    if not os.path.isabs(path):
+        path = os.path.join(repo_root(), path)
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if isinstance(data, dict):
+        entries = data.get("entries") or data.get("tools") or []
+    elif isinstance(data, list):
+        entries = data
+    else:
+        return None
+    if not isinstance(entries, list):
+        return None
+    return [e for e in entries if isinstance(e, dict)]
+
+
+def registry_has_tool(entries, rel, project):
+    """Есть ли в реестре candidate/accepted для этого имени (scope проекта/universal)."""
+    if entries is None:
+        return None
+    base = os.path.basename(rel)
+    for e in entries:
+        if str(e.get("status", "")).strip().lower() not in ("candidate", "accepted"):
+            continue
+        scope = str(e.get("scope", "")).strip()
+        if scope and project and scope not in ("universal", "project:%s" % project):
+            continue
+        name = str(e.get("name", "")).strip()
+        source = str(e.get("source", "")).replace("\\", "/")
+        if os.path.basename(name) == base or (base and base in source):
+            return True
+    return False
+
+
+def declaration_issue(body, rel):
+    """Проверить блок «Инструменты» в PR-описании; вернуть причину или None."""
+    if not body or not body.strip():
+        return "PR-описание не передано — блок «Инструменты» не проверен"
+    low = body.casefold()
+    missing = [field for field in TOOLING_DECL_FIELDS if field.casefold() not in low]
+    if missing:
+        return "в PR нет полей блока «Инструменты»: " + ", ".join(missing)
+    m = re.search(r"(?im)^\s*(?:[-*]\s*)?\**\s*Тип[^:\n]*:\s*([^\n]+?)\s*$", body)
+    if not m:
+        return "в PR не заполнен тип инструмента"
+    typ = m.group(1).casefold()
+    if "постоян" not in typ or "времен" in typ:
+        return "тип должен быть только «постоянный»; временный скрипт допустим только вне репозитория с TTL"
+    if rel not in body and rel.replace("/", "\\") not in body and os.path.basename(rel) not in body:
+        return "в PR не назван путь нового скрипта %s" % rel
+    return None
+
+
+def tooling_suspects(files, cfg):
+    allow = cfg.get("tooling_allowed_paths") or ["tools/*"]
+    out = []
+    for rel in files:
+        rel = rel.replace("\\", "/")
+        if not rel or os.path.splitext(rel)[1].lower() not in SCRIPT_EXTENSIONS:
+            continue
+        if matches(rel, allow):
+            continue
+        out.append(rel)
+    return out
+
+
+def tooling_issues(files, cfg, entries, body):
+    """Замечания tooling-lint без обращения к git; используется и в selftest."""
+    project = str(cfg.get("project", "")).strip()
+    out = []
+    for rel in tooling_suspects(files, cfg):
+        reasons = []
+        decl = declaration_issue(body, rel)
+        if decl:
+            reasons.append(decl)
+        found = registry_has_tool(entries, rel, project)
+        if found is None:
+            reasons.append("реестр недоступен — запись не проверена")
+        elif not found:
+            reasons.append(
+                "нет записи в реестре (candidate/accepted, scope universal или project:%s)"
+                % (project or "?")
+            )
+        if reasons:
+            out.append((rel, reasons))
+    return out
+
+
+def read_pr_body(a):
+    if a.pr_body_file:
+        path = a.pr_body_file
+        if not os.path.isabs(path):
+            path = os.path.join(repo_root(), path)
+        try:
+            with open(path, encoding="utf-8") as f:
+                return f.read()
+        except OSError:
+            return ""
+    return os.environ.get("TOOLING_PR_BODY", "")
+
+
+def cmd_tooling(cfg, a):
+    """Проверить новые скрипты вне разрешённых путей (PDR-054, режим C)."""
+    mode = str(cfg.get("tooling_lint", "")).strip().lower()
+    if mode not in ("advisory", "blocking"):
+        print("tooling-lint: ключ tooling_lint не задан или не advisory/blocking — проверка выключена")
+        return 0
+
+    files = added_files(a.range)
+    suspects = tooling_suspects(files, cfg)
+    registry_path = a.registry or cfg.get("tooling_registry_file")
+    entries = load_registry(registry_path)
+    issues = tooling_issues(files, cfg, entries, read_pr_body(a))
+
+    print("tooling-lint: режим %s; новых скриптов вне разрешённых путей: %d; замечаний: %d"
+          % (mode, len(suspects), len(issues)))
+    if registry_path:
+        print("реестр: %s (%s)" % (registry_path, "найден" if entries is not None else "недоступен"))
+    else:
+        print("реестр: путь не задан")
+
+    if issues:
+        level = "warning" if mode == "advisory" else "error"
+        for rel, reasons in issues:
+            print("::%s::tooling-lint: %s — %s" % (level, rel, "; ".join(reasons)))
+            print("  - %s: %s" % (rel, "; ".join(reasons)))
+        print("")
+        print("Как закрыть замечание: блок «Инструменты» в PR (Новый инструмент; Проверено в реестре;")
+        print("Почему не существующий; Тип: постоянный) + запись candidate/accepted в ToolsRegistry.")
+        if mode == "blocking" and not a.report_only:
+            return 1
+    else:
+        print("tooling-lint: замечаний нет")
+    return 0
+
+
+def tooling_selftest():
+    cfg = {
+        "project": "Chat",
+        "tooling_lint": "advisory",
+        "tooling_allowed_paths": [
+            "tools/*", "src/*", "dsh-plugin-chat/*", "dsh-plugin-chat-delivery/*",
+        ],
+    }
+    entries = [{"name": "foo.sh", "status": "candidate", "scope": "project:Chat"}]
+    wrong_scope = [{"name": "foo.sh", "status": "candidate", "scope": "project:XDiary"}]
+    body = (
+        "Новый инструмент: 7-deploy/foo.sh — тестовый деплой\n"
+        "Проверено в реестре: registry.json@2026-12-30; запросы: foo\n"
+        "Почему не существующий: подходящего инструмента нет\n"
+        "Тип: постоянный\n"
+    )
+    cases = [
+        ("tools/foo.py", entries, body, 0),
+        ("src/new.js", entries, body, 0),
+        ("dsh-plugin-chat/lib/new.js", entries, body, 0),
+        ("7-deploy/foo.sh", entries, body, 0),
+        ("7-deploy/foo.sh", None, body, 1),
+        ("7-deploy/foo.sh", [], body, 1),
+        ("7-deploy/foo.sh", wrong_scope, body, 1),
+        ("7-deploy/foo.sh", entries, "", 1),
+        ("7-deploy/foo.sh", entries, body.replace("постоянный", "временный"), 1),
+        ("5-tech-backlog/plan.md", entries, "", 0),
+        ("7-deploy/bar.sh", entries, body, 1),
+    ]
+    ok = 0
+    for rel, reg, pr_body, expect in cases:
+        got = len(tooling_issues([rel], cfg, reg, pr_body))
+        if got == expect:
+            ok += 1
+        else:
+            print("  [FAIL] %s -> ожидали %d замечаний, получили %d" % (rel, expect, got))
+    print("check_paths --tooling-selftest: %d/%d" % (ok, len(cases)))
+    return 0 if ok == len(cases) else 1
 
 
 def read_commits(rng):
@@ -208,6 +408,14 @@ def main():
     ap.add_argument("--index", action="store_true", help="pre-commit: проверить staged-индекс")
     ap.add_argument("--config", default=None)
     ap.add_argument("--selftest", action="store_true", help="самопроверка правила сводки")
+    ap.add_argument("--tooling", action="store_true",
+                    help="только tooling-lint: новые скрипты вне разрешённых путей")
+    ap.add_argument("--registry", default=None,
+                    help="путь к registry.json для tooling-lint")
+    ap.add_argument("--pr-body-file", default=None,
+                    help="файл с PR-описанием для проверки блока «Инструменты»")
+    ap.add_argument("--tooling-selftest", action="store_true",
+                    help="самопроверка tooling-lint")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args()
 
@@ -215,6 +423,9 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
+
+    if a.tooling_selftest:
+        return tooling_selftest()
 
     cfg = load_config(a.config)
 
@@ -232,6 +443,9 @@ def main():
 
     if a.index:
         return cmd_index(cfg)
+
+    if a.tooling:
+        return cmd_tooling(cfg, a)
 
     commits = read_commits(a.range)
     if not commits:
