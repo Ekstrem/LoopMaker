@@ -126,6 +126,18 @@
           },
           "legacy_registry": {
             "type": "string"
+          },
+          "review_ref": {
+            "type": "string"
+          },
+          "adapted_from": {
+            "type": "string"
+          },
+          "package": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
           }
         }
       }
