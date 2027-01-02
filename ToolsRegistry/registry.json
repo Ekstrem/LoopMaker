@@ -2325,7 +2325,7 @@
       "name": "gitlab-push-exinfra.sh",
       "kind": "script",
       "scope": "project:ExInfra",
-      "purpose": "Публикация изменений ExInfra в GitLab",
+      "purpose": "Точечная публикация перечисленных путей ExInfra в main GitLab с манифестом и гвардами",
       "source": "ExInfra/k8s/platform/gitlab/gitlab-push-exinfra.sh",
       "owner": "не назначен",
       "used_by": "ExInfra 408, Chat 1; в сессиях ExInfra файл затронут 18 раз",
@@ -2336,7 +2336,8 @@
       "added_at": "2026-12-30",
       "source_audit": "audits/2026-12-30-do.md",
       "review_state": "pending_reliability_review",
-      "origin": "agent"
+      "origin": "agent",
+      "contract": "gitlab-push-exinfra.sh [-m MSG] [-n|--dry-run] [--force P] [--delete P] [--prune P] [--] ПУТЬ… — исполняется на k3s-server; -n прогоняет план и гварды без commit/push. Гварды: полная синхронизация запрещена; конфликт или отставшая копия — СТОП; изменения ровно по перечисленным путям; CI-lint .gitlab-ci.yml. rc: 0 push/нет изменений/dry-run; 2 аргументы или план; 3 конфликт, без push; 4 изменения вне путей, reset, без push; 5 CI-lint невалиден или недоступен, без push; 1 иная ошибка команды. Логику ведёт push-plan.py."
     },
     {
       "name": "graphify-rebuild.yml",
@@ -2982,10 +2983,10 @@
       "name": "render-apps.py",
       "kind": "script",
       "scope": "project:ExInfra",
-      "purpose": "Рендер карточек/манифестов приложений",
+      "purpose": "Карточки сервисов и overlay → k8s/_render; гейт дрейфа (--check)",
       "source": "ExInfra/tools/render-apps.py",
       "owner": "не назначен",
-      "used_by": "ExInfra 212, Chat 5; затронут 23 раза",
+      "used_by": "ExInfra: дом (job k8s-render), прод (вызывает canary-release.py), k3s-server (promote.py); 212 вызовов в аудите 30.12",
       "usefulness": "217 вызовов; 114 успешно / 103 сбоев",
       "efficiency": "Кандидат; переиспользовался; исход на уровне pwsh-вызова, не приговор качеству.",
       "status": "candidate",
@@ -2993,7 +2994,8 @@
       "added_at": "2026-12-30",
       "source_audit": "audits/2026-12-30-do.md",
       "review_state": "pending_reliability_review",
-      "origin": "agent"
+      "origin": "agent",
+      "contract": "python3 tools/render-apps.py — ЗАПИСЬ k8s/_render (умолчание, удаляет устаревшие файлы); --check — только чтение, rc 1 при дрейфе или ошибках; --check --delivery — область доставки по CI; --print ENV PRODUCT SVC. Пути от каталога скрипта. Нужны PyYAML и jinja2. rc: 0 ок; 1 дрейф/ошибки/STOP/не найдено; 2 нет jinja2 или ошибка аргументов. Сети, кластера и Git не касается."
     },
     {
       "name": "resource-usage.py",
@@ -3601,7 +3603,7 @@
       "name": "tools-lint.py",
       "kind": "script",
       "scope": "project:ExInfra",
-      "purpose": "Линтер инструментария ExInfra",
+      "purpose": "Статическая проверка файлов инструментов: синтаксис и необъявленные имена",
       "source": "ExInfra/tools/tools-lint.py",
       "owner": "не назначен",
       "used_by": "ExInfra 207; затронут 8 раз; высокий процент сбоев на уровне вызова",
@@ -3612,7 +3614,8 @@
       "added_at": "2026-12-30",
       "source_audit": "audits/2026-12-30-do.md",
       "review_state": "pending_reliability_review",
-      "origin": "agent"
+      "origin": "agent",
+      "contract": "python3 tools/tools-lint.py FILE… — файлы обязательны, пути от cwd, только чтение, без сети. rc: 0 чисто; 1 SYNTAX/UNDEF, traceback или файл не найден; 2 файлы не заданы."
     },
     {
       "name": "verify_oci_image.py",
@@ -3910,6 +3913,384 @@
       "source_audit": "audits/2026-12-30-do.md",
       "review_state": "recorded_rejected",
       "origin": "agent"
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "push-plan.py",
+      "purpose": "Логика точечной публикации: plan/apply/check/manifest для gitlab-push-exinfra.sh",
+      "source": "ExInfra/k8s/platform/gitlab/push-plan.py",
+      "used_by": "Вызывается только из gitlab-push-exinfra.sh на k3s-server",
+      "usefulness": "По сообщению платформы 02.01: штатный путь публикации без MR",
+      "efficiency": "Кандидат; сам по себе не запускается",
+      "contract": "push-plan.py plan|apply|check|manifest|init WORK … — stdlib, без сети. apply копирует SRC→WORK и удаляет файлы в WORK; manifest/init пишут манифест вне репозитория. check: rc 1, если изменения вне путей. Иное — 0 или traceback 1."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "k8s-lint.py",
+      "purpose": "Гейт платформы: схема карточек сервисов и overlay, digest-only, запрет секретов",
+      "source": "ExInfra/tools/k8s-lint.py",
+      "used_by": "ExInfra: CI (job k8s-lint), дом",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI",
+      "efficiency": "Кандидат",
+      "contract": "python3 tools/k8s-lint.py [--root k8s] [--files P…] — только чтение, нужен PyYAML; --root и --files от cwd, запуск из корня репозитория. --selftest берёт фикстуры tools/selftest/k8s-lint и пишет в /tmp (POSIX). rc: 0 норма; 1 нарушения, провал selftest или traceback; 2 нет PyYAML или ошибка аргументов."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "canary-release.py",
+      "purpose": "Оркестратор релиза на PROD-VPS: direct (норма, ADR-0024) и canary; rollback только в canary",
+      "source": "ExInfra/tools/canary-release.py",
+      "used_by": "Прод-раннер prod-vps (job promote-to-prod); ручной запуск из-под deploy предусмотрен как резерв",
+      "usefulness": "555 вызовов группы canary в аудите 30.12; по сообщению платформы 02.01 — нормальный путь релиза",
+      "efficiency": "Кандидат с оговоркой: пишет прод; правки — только через MR и dry-run",
+      "contract": "canary-release.py --svc SVC --image REPO@sha256:<64hex> [--apply] [--window 600] [--max-wait-rounds 6] | --svc SVC --rollback [--apply] (только CANARY_MODE=canary). Прошиты пути PROD-VPS, нужен k3s kubectl, git, python3+jinja2+yaml, curl, доступ к GitHub API и registry. Без --apply: preflight и план, но сбрасывает WORK и в canary-режиме пишет state-файл. С --apply: overlay и рендер → commit+push main прод-репозитория → ArgoCD sync с prune, веса APIM, replicas 0 при провале first deploy. rc: 0 успех/dry-run/уже в проде (ручной --rollback всегда 0); 2 preflight или аргументы; 10 провал с откатом; 11 migration-check не пройден; 12 promote не подтверждён или рендер не создал файл; 13 canary-content расходится, откат; 20 ReleaseBlocked на sync, откат НЕ выполняется; 1 необработанное исключение."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "canary-release-selftest.py",
+      "purpose": "Регрессии оркестратора canary-release без кластера и прода",
+      "source": "ExInfra/tools/canary-release-selftest.py",
+      "used_by": "Дом: job release-selftest на изменении инструментов",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI",
+      "efficiency": "Кандидат",
+      "contract": "python3 tools/canary-release-selftest.py — без аргументов, без сети и kubectl; исполняет исходник canary-release.py рядом, пишет во временный каталог mkdtemp (не удаляется). rc: 0 все сценарии верны; 1 провал или traceback."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "canary-gate-selftest.py",
+      "purpose": "Регрессии логики canary-gate на синтетических метриках",
+      "source": "ExInfra/tools/canary-gate-selftest.py",
+      "used_by": "Дом: CI, selftest шлюза",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI",
+      "efficiency": "Кандидат",
+      "contract": "python3 tools/canary-gate-selftest.py — без аргументов, только чтение, без сети и kubectl. rc: 0 ок; 1 FAIL или traceback."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "test-canary-first-guard.py",
+      "purpose": "Регрессия FIRST_DEPLOY оркестратора: локальный bare git, kubectl замокан",
+      "source": "ExInfra/tools/verify/test-canary-first-guard.py",
+      "used_by": "Дом: CI, регрессия инструментов",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI",
+      "efficiency": "Кандидат; в verify-manifest.py пока не классифицирован",
+      "contract": "python3 tools/verify/test-canary-first-guard.py [аргументы unittest] — нужен git в PATH; временный каталог очищается; без сети и kubectl. rc: 0 тесты прошли; 1 failure/error."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "migration-check.py",
+      "purpose": "Не пускать релиз, если новые миграции ломают обратную совместимость (expand/contract)",
+      "source": "ExInfra/tools/migration-check.py",
+      "used_by": "PROD-VPS: вызывается оркестратором; вне прода — только чтение",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI",
+      "efficiency": "Кандидат",
+      "contract": "migration-check.py --repo OWNER/NAME --stable-sha SHA --canary-sha SHA [--service SUBSTR] [--token-file FILE] [--json] — обязательны --repo, --stable-sha, --canary-sha; читает GitHub API, токен только из файла. rc: 0 ok; 10 BLOCKED; 2 нет файла токена, commit не найден или ошибка аргументов; 1 traceback (сетевой сбой не перехвачен)."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "promote.py",
+      "purpose": "Продвижение digest test → stage; с --to-env prod и auto_prod — заявка и запуск promote-to-prod",
+      "source": "ExInfra/tools/promote.py",
+      "used_by": "k3s-server: роль promoter (domашний k3s); умолчание — dry-run",
+      "usefulness": "По сообщению платформы 02.01: штатный promoter",
+      "efficiency": "Кандидат; описание в шапке устарело (коды, --clone)",
+      "contract": "python3 tools/promote.py [--apply] [--from-env test] [--to-env stage] [--soak-min N] — нужен k3s kubectl, GitLab API; Secret читается даже в dry-run. --apply: коммиты в main (overlay только для to_env≠prod), автозаявки releases/*.yaml и удаление сменённых, при --to-env prod с auto_prod — запуск пайплайна promote-to-prod с CANARY_CONFIRM=APPLY. overlays/prod не пишет. rc: 0 ок/dry-run/нечего; 1 любая ошибка; 3 prod без auto_prod и без PASS front-e2e; 2 аргументы."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "conveyor.py",
+      "purpose": "Конвейер сборки test/stage (mode=repo): исходники продукта → сборка → домашний registry → overlays/test и карточки → коммит → рендер",
+      "source": "ExInfra/tools/conveyor.py",
+      "used_by": "k3s-server: роль conveyor, ежечасно",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI; ADR-0025 предлагает слить с dtf-images.py",
+      "efficiency": "Кандидат",
+      "contract": "python3 tools/conveyor.py [--apply] [--no-commit] [--products P…] — нужны GITHUB_READ_TOKEN, GitHub API, git, sudo -n docker, k3s kubectl, GitLab API. Dry-run НЕ только чтение: клонирует исходники в build. --apply: docker build/push, коммит в main, рендер. Провал сборки или push образа → continue с rc 0. rc: 0 ок/dry-run; 1 ошибка GitHub/git/GitLab или traceback; 2 аргументы."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "dtf-images.py",
+      "purpose": "Сборка образов DTF из GitHub main (mode=legacy) → домашний registry → overlays/test → коммит → рендер",
+      "source": "ExInfra/tools/dtf-images.py",
+      "used_by": "k3s-server: CI job ci images (docker, arm64)",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI; ADR-0025 предлагает слить с conveyor.py",
+      "efficiency": "Кандидат с замечанием безопасности: печатает адрес клона с токеном в stdout без маски",
+      "contract": "python3 tools/dtf-images.py [--apply] [--services S…] [--no-commit] — обязателен GITHUB_READ_TOKEN; нужен sudo -n docker, k3s kubectl, GitLab API. --apply: rm -rf подкаталогов build, clone/build/push, коммит overlays/test, рендер. Провал сборки → continue с rc 0. rc: 0 ок; 1 ничего не собрано, ошибка команды, GitLab или traceback; 2 нет токена или аргументы."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "chat-prod-secrets.py",
+      "purpose": "SOPS → Secrets chat-prod: CHECK / PREFLIGHT / INSTALL, заполняет только пустые слоты",
+      "source": "ExInfra/tools/chat-prod-secrets.py",
+      "used_by": "Только защищённый CI main на раннере prod-vps",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI",
+      "efficiency": "Кандидат; ручной запуск исключён гвардами CI",
+      "contract": "python3 tools/chat-prod-secrets.py — всё через переменные CI: CHAT_PROD_SECRETS=CHECK|PREFLIGHT|INSTALL, CHAT_PROD_SCOPE, CHAT_PROD_SECRETS_SHA, SOPS_AGE_KEY_FILE и гварды защищённого main. CHECK — расшифровка в память; PREFLIGHT — dry-run на сервере; INSTALL — kubectl replace в ns chat-prod (прод). Значения не печатает, не создаёт и не ротирует. rc: 0 успех; 1 STOP с причиной."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "verify-manifest.py",
+      "purpose": "Где исполняется каждый tools/verify/*.py: гейт, ручной, полигон, prod",
+      "source": "ExInfra/tools/verify/verify-manifest.py",
+      "used_by": "Дом и CI: перед запуском проверок и при изменении tools/verify",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI",
+      "efficiency": "Кандидат",
+      "contract": "python3 tools/verify/verify-manifest.py [--where any|ci|home|polygon|prod|prod+home] — stdlib, только чтение, без сети. rc всегда 0 (2 — ошибка аргументов): результат читается в выводе."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "prod-sha-audit.py",
+      "purpose": "Сверка дом↔прод по sha1 всех категорий: --list на проде, --compare дома",
+      "source": "ExInfra/tools/verify/prod-sha-audit.py",
+      "used_by": "--list на VPS-1, --compare дома; обязательна перед релизом",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI",
+      "efficiency": "Кандидат",
+      "contract": "prod-sha-audit.py --list [--repo /opt/exinfra/git/exinfra.git] (на проде) | prod-sha-audit.py --compare FILE [--home .] (дома) — только чтение, без сети и kubectl. rc: 0 расхождений нет; 1 есть DIFF/ONLY-PROD или traceback; 2 не задан режим. Отсутствующий репозиторий в --list даёт rc 0 с пустым списком."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "ci-freshness.py",
+      "purpose": "sha последнего прогона CI-задачи против HEAD main: доказательство привязано к коммиту",
+      "source": "ExInfra/tools/verify/ci-freshness.py",
+      "used_by": "k3s-server (дом): перед релизом",
+      "usefulness": "По сообщению платформы 02.01: проверен в CI",
+      "efficiency": "Кандидат",
+      "contract": "python3 tools/verify/ci-freshness.py [--project 1] [--job promote-to-prod] — прошит локальный GitLab API, нужен k3s kubectl для токена бота; только чтение. rc: 0 FRESH; 1 STALE/NONE или traceback; 2 нет токена или ошибка API."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "exinfra-mr",
+      "purpose": "Жизненный цикл MR в GitLab ExInfra: клон main → ветка role/… → патч → гварды → commit → push → MR → merge",
+      "source": "черновик во временном каталоге ОС (exinfra-mr*.sh); постоянного файла в tools/ нет",
+      "used_by": "Платформа ExInfra: 11 запусков (!53–!63)",
+      "usefulness": "По сообщению платформы 02.01",
+      "efficiency": "Кандидат: эталон не передан, в реестр внесён по описанию; до переноса в tools/ через MR остаётся разовым",
+      "contract": "fresh clone main → ветка → патч по файлу или якорю → гварды (yaml, py_compile, CI-lint, ровно ожидаемый набор) → commit → push → MR через API → ожидание mergeable → merge. Токен бота — только через askpass, не печатать. Замысел повторяется: в журнале сессии 76bd6b1c — 40 разовых скриптов «MR или push»."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "exinfra-origin-compare",
+      "purpose": "Сравнение origin и локального дерева по sha1 списка файлов и счётчикам маркеров, без reset и checkout",
+      "source": "черновик во временном каталоге ОС; постоянного файла в tools/ нет; прототип 02.01 не найден",
+      "used_by": "Платформа ExInfra: 2 запуска",
+      "usefulness": "По сообщению платформы 02.01",
+      "efficiency": "Кандидат: эталон не передан и не найден",
+      "contract": "read-only fetch удалённой ссылки в .gitlab-sync → sha1 с нормализацией CRLF→LF → сравнение с локальным деревом."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "exinfra-origin-snapshot",
+      "purpose": "Снимок дерева origin: git archive → tgz с sha1 на обоих концах → скачать и распаковать",
+      "source": "черновик во временном каталоге ОС; постоянного файла в tools/ нет; прототип 02.01 не найден",
+      "used_by": "Платформа ExInfra: 3 запуска",
+      "usefulness": "По сообщению платформы 02.01",
+      "efficiency": "Кандидат: эталон не передан и не найден",
+      "contract": "git archive <ref> → tgz → sha1 на обоих концах → загрузка во временный каталог → распаковка."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "exinfra-ws-sync",
+      "purpose": "Классификация дерева против origin (same/differ/local-only/missing) и обновление с сохранением прежних версий",
+      "source": "черновик exinfra-ws-sync.py во временном каталоге ОС; постоянного файла в tools/ нет",
+      "used_by": "Платформа ExInfra: 1 запуск (ритуал «обновить дерево»)",
+      "usefulness": "По сообщению платформы 02.01",
+      "efficiency": "Кандидат: прототип есть у lead, в tools/ не перенесён",
+      "contract": "классификация дерева → --apply: прежние версии и local-only в папку сохранения с манифестом → поверх origin; исключения .run, .obsidian, __pycache__."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "exinfra-pipeline-watch",
+      "purpose": "Запуск пайплайна с переменными, ожидание job по имени, строки trace по фильтру, сводка job’ов",
+      "source": "черновик exinfra-dryrun*.sh во временном каталоге ОС; постоянного файла в tools/ нет",
+      "used_by": "Платформа ExInfra: 6 запусков (4 dry-run, #1142, #1150)",
+      "usefulness": "По сообщению платформы 02.01",
+      "efficiency": "Кандидат: эталон не передан",
+      "contract": "JSON-тело запроса (urlencoded даёт 400) → ожидание job по имени → trace по фильтру → recap. Близкие существующие: tools/verify/pipe-state.py (состояние пайплайна по номеру), wait-final.py."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "exinfra-job-trace",
+      "purpose": "trace job → сводка Ansible (ok/changed по узлам), упавший или changed таск с контекстом, фильтр строк",
+      "source": "черновик во временном каталоге ОС; постоянного файла в tools/ нет; прототип 02.01 не найден",
+      "used_by": "Платформа ExInfra: 3 запуска",
+      "usefulness": "По сообщению платформы 02.01",
+      "efficiency": "Кандидат: эталон не передан и не найден",
+      "contract": "чтение trace job через GitLab API → разбор recap → упавший/changed таск с контекстом."
+    },
+    {
+      "kind": "script",
+      "scope": "project:ExInfra",
+      "owner": "не назначен",
+      "status": "candidate",
+      "rejected_reason": "",
+      "added_at": "2027-01-02",
+      "source_audit": "reviews/2027-01-02-exinfra-tools.md",
+      "review_state": "pending_reliability_review",
+      "origin": "agent",
+      "name": "exinfra-ssh-run",
+      "purpose": "Запуск скрипта на k3s-server: scp в $HOME → tr -d CRLF → bash → очистка → повтор на «мигающем» линке",
+      "source": "шаблон команд, файла нет; параметры ssh — в ~/.ssh/config (AGENTS.md §6)",
+      "used_by": "Платформа ExInfra: около 20 запусков; в журнале сессии 76bd6b1c — 1 205 переносов scp и 1 964 ручные сборки параметров ssh",
+      "usefulness": "По сообщению платформы 02.01",
+      "efficiency": "Кандидат: не инструмент, а сценарий; оформить карточкой, обёртку не плодить",
+      "contract": "scp скрипта в $HOME на k3s-server → tr -d CRLF → bash → удаление; ключ и BatchMode — в ~/.ssh/config."
     }
   ],
   "scenarios": {
@@ -3990,7 +4371,10 @@
       ],
       "result": "Замечания и таблица по статусам без записи в README. Режим --report может вернуть 0 при замечаниях. Нет папок или файлов — «нет данных»; разные выборки — «несопоставимо».",
       "source": "LoopMaker/tools/status_lint.py и tools/stats.py; reviews/2026-12-30-loop-scripts.md",
-      "tool_refs": ["status_lint.py", "stats.py"]
+      "tool_refs": [
+        "status_lint.py",
+        "stats.py"
+      ]
     },
     "ps.ci.jobs": {
       "revision": 1,
@@ -4035,7 +4419,192 @@
       ],
       "result": "FAIL и код 1 — найдены дефекты. OK и код 0 значимы только при непустой выборке без ошибок чтения в stderr. Не подтверждает чистоту остальных файлов.",
       "source": "XDiary/tools/check_nul.py; reviews/2026-12-30-loop-scripts.md",
-      "tool_refs": ["check_nul.py"]
+      "tool_refs": [
+        "check_nul.py"
+      ]
+    },
+    "ps.exinfra.render-check": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {},
+      "tool_refs": [
+        "render-apps.py"
+      ],
+      "purpose": "Проверить дрейф рендера карточек и overlay, ничего не записывая",
+      "requires": "ExInfra: корень доверенного рабочего дерева, Python 3; команды выполняются по одной из корня. Нужны PyYAML и jinja2. Без --check команда пишет k8s/_render и удаляет устаревшие файлы.",
+      "steps": [
+        "python -B tools/render-apps.py --check"
+      ],
+      "result": "Код 0 — рендер соответствует дереву. Код 1 — дрейф или ошибки карточек и overlay; код 2 — нет jinja2 или неверные аргументы.",
+      "source": "ExInfra/tools/render-apps.py; reviews/2027-01-02-exinfra-tools.md"
+    },
+    "ps.exinfra.k8s-lint": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {},
+      "tool_refs": [
+        "k8s-lint.py"
+      ],
+      "purpose": "Проверить карточки сервисов и overlay по схеме платформы",
+      "requires": "ExInfra: корень доверенного рабочего дерева, Python 3; команды выполняются по одной из корня. Нужен PyYAML. Только чтение; --selftest пишет в /tmp и пригоден только в POSIX.",
+      "steps": [
+        "python -B tools/k8s-lint.py --root k8s"
+      ],
+      "result": "Код 0 — нарушений нет. Код 1 — нарушения или traceback; код 2 — нет PyYAML.",
+      "source": "ExInfra/tools/k8s-lint.py; reviews/2027-01-02-exinfra-tools.md"
+    },
+    "ps.exinfra.selftests": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {},
+      "tool_refs": [
+        "canary-release-selftest.py",
+        "canary-gate-selftest.py",
+        "test-canary-first-guard.py"
+      ],
+      "purpose": "Прогнать регрессии оркестратора и шлюза без кластера и прода",
+      "requires": "ExInfra: корень доверенного рабочего дерева, Python 3; команды выполняются по одной из корня. Нужен git в PATH. Первый тест пишет временный каталог и не удаляет его; kubectl не вызывается.",
+      "steps": [
+        "python -B tools/canary-release-selftest.py",
+        "python -B tools/canary-gate-selftest.py",
+        "python -B tools/verify/test-canary-first-guard.py"
+      ],
+      "result": "Каждый шаг: код 0 — пройдено, код 1 — провал или traceback. Итог каждого шага читается отдельно; общий успех не выводится из последнего кода.",
+      "source": "ExInfra/tools/canary-release-selftest.py, canary-gate-selftest.py, verify/test-canary-first-guard.py; reviews/2027-01-02-exinfra-tools.md"
+    },
+    "ps.exinfra.inventory": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {},
+      "tool_refs": [
+        "verify-manifest.py"
+      ],
+      "purpose": "Узнать, где исполняется каждый tools/verify/*.py",
+      "requires": "ExInfra: корень доверенного рабочего дерева, Python 3; команды выполняются по одной из корня. Только чтение, без сети.",
+      "steps": [
+        "python -B tools/verify/verify-manifest.py --where home",
+        "python -B tools/verify/verify-manifest.py --where prod"
+      ],
+      "result": "Два списка: что исполняется дома и что на проде. Код всегда 0 — результат читается в выводе; код 2 — неверный аргумент.",
+      "source": "ExInfra/tools/verify/verify-manifest.py; reviews/2027-01-02-exinfra-tools.md"
+    },
+    "ps.exinfra.tools-lint": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {
+        "Files": "Пути к файлам инструментов через пробел, относительно корня; без шаблонов и подстановок."
+      },
+      "tool_refs": [
+        "tools-lint.py"
+      ],
+      "purpose": "Статически проверить изменённые файлы инструментов",
+      "requires": "ExInfra: корень доверенного рабочего дерева, Python 3; команды выполняются по одной из корня. Только чтение, без сети.",
+      "steps": [
+        "python -B tools/tools-lint.py $Files"
+      ],
+      "result": "Код 0 — чисто. Код 1 — ошибка синтаксиса, необъявленное имя или файл не найден; код 2 — файлы не заданы.",
+      "source": "ExInfra/tools/tools-lint.py; reviews/2027-01-02-exinfra-tools.md"
+    },
+    "ps.exinfra.ci-freshness": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {
+        "Job": "Строка: имя CI-задачи; по умолчанию promote-to-prod."
+      },
+      "tool_refs": [
+        "ci-freshness.py"
+      ],
+      "purpose": "Сверить sha последнего прогона CI-задачи с HEAD main",
+      "requires": "k3s-server (домашний кластер): прошит локальный GitLab API, нужен k3s kubectl для токена бота. Только чтение.",
+      "steps": [
+        "python -B tools/verify/ci-freshness.py --job $Job"
+      ],
+      "result": "Код 0 — FRESH: последний прогон относится к HEAD. Код 1 — STALE или NONE; код 2 — нет токена или ошибка API.",
+      "source": "ExInfra/tools/verify/ci-freshness.py; reviews/2027-01-02-exinfra-tools.md"
+    },
+    "ps.exinfra.sha-audit-home": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {
+        "ShaList": "Путь к файлу списка sha1 с прода.",
+        "Home": "Путь к корню локального дерева, обычно точка."
+      },
+      "tool_refs": [
+        "prod-sha-audit.py"
+      ],
+      "purpose": "Сверить список sha1 с прода с локальным деревом",
+      "requires": "ExInfra: корень доверенного рабочего дерева, Python 3; команды выполняются по одной из корня. Список получен на VPS-1 командой prod-sha-audit.py --list. Только чтение.",
+      "steps": [
+        "python -B tools/verify/prod-sha-audit.py --compare $ShaList --home $Home"
+      ],
+      "result": "Код 0 — расхождений нет. Код 1 — есть DIFF или ONLY-PROD; код 2 — режим не задан. Пустой список с прода — не подтверждение.",
+      "source": "ExInfra/tools/verify/prod-sha-audit.py; reviews/2027-01-02-exinfra-tools.md"
+    },
+    "ps.exinfra.migration-check": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {
+        "Repo": "Строка OWNER/NAME репозитория продукта на GitHub.",
+        "StableSha": "Полный SHA текущей стабильной версии.",
+        "CanarySha": "Полный SHA кандидата.",
+        "TokenFile": "Путь к файлу с токеном GitHub на чтение."
+      },
+      "tool_refs": [
+        "migration-check.py"
+      ],
+      "purpose": "Не пустить релиз, если новые миграции ломают обратную совместимость",
+      "requires": "ExInfra: корень доверенного рабочего дерева, Python 3; команды выполняются по одной из корня. Нужен доступ к GitHub API; токен только из файла, значение не вводится в команду.",
+      "steps": [
+        "python -B tools/migration-check.py --repo $Repo --stable-sha $StableSha --canary-sha $CanarySha --token-file $TokenFile"
+      ],
+      "result": "Код 0 — ok. Код 10 — BLOCKED: в новых миграциях есть contract-операции; релиз не начинать. Код 2 — нет файла токена или commit не найден; код 1 — сетевой сбой или traceback.",
+      "source": "ExInfra/tools/migration-check.py; reviews/2027-01-02-exinfra-tools.md"
+    },
+    "ps.exinfra.push-dryrun": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {
+        "Message": "Строка: сообщение будущего коммита.",
+        "Paths": "Перечисленные пути для публикации, через пробел."
+      },
+      "tool_refs": [
+        "gitlab-push-exinfra.sh"
+      ],
+      "purpose": "Прогнать точечную публикацию в main GitLab без commit и push",
+      "requires": "k3s-server: нужны git, python3 и Secret бота; при изменении .gitlab-ci.yml — GitLab CI-lint. Синхронизация всего дерева запрещена: перечисляются только нужные пути.",
+      "steps": [
+        "bash k8s/platform/gitlab/gitlab-push-exinfra.sh -n -m $Message -- $Paths"
+      ],
+      "result": "Код 0 — план и гварды пройдены, ничего не опубликовано. Код 3 — конфликт или отставшая копия; 4 — изменения вне перечисленных путей; 5 — CI-lint невалиден. Публикация — та же команда без -n, отдельным решением.",
+      "source": "ExInfra/k8s/platform/gitlab/gitlab-push-exinfra.sh; reviews/2027-01-02-exinfra-tools.md"
+    },
+    "ps.exinfra.ssh-run": {
+      "revision": 1,
+      "audience": "project:ExInfra",
+      "maturity": "candidate",
+      "parameters": {
+        "Script": "Путь к локальному файлу черновика.",
+        "Name": "Имя файла без каталога и без расширения, только буквы, цифры, дефис и подчёркивание."
+      },
+      "tool_refs": [],
+      "purpose": "Выполнить черновик скрипта на k3s-server и удалить его",
+      "requires": "ExInfra: доступ к k3s-server по ssh; BatchMode, ключ и пользователь заданы в ~/.ssh/config. Черновик лежит во временном каталоге ОС, а не в дереве проекта. Знак доллара внутри двойных кавычек PowerShell вычисляется локально: удалённая команда не должна содержать $?, $rc и подобных подстановок. Повторяемая операция — повод вынести инструмент, а не повторять сценарий.",
+      "steps": [
+        "scp $Script k3s-server:${Name}.sh",
+        "ssh k3s-server \"tr -d '\\r' < ${Name}.sh > ${Name}.lf && bash ${Name}.lf\"",
+        "ssh k3s-server \"rm -f ${Name}.sh ${Name}.lf\""
+      ],
+      "result": "Вывод скрипта и его код завершения (код шага 2 равен коду bash на сервере). Шаг 3 выполняется всегда и удаляет оба файла; его код относится только к удалению. Ненулевой код шага 2 — неуспех скрипта или связи, различать по выводу.",
+      "source": "шаблон из сообщения платформы ExInfra 02.01; AGENTS.md ExInfra §6"
     }
   }
 }
